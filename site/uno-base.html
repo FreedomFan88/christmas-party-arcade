@@ -1,0 +1,4862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Christmas Color Cards</title>
+<style>
+  :root {
+    --bg: url('xmas_bg.jpg') center center / cover no-repeat;
+    --ring: #ffd86b;
+    --ring-glow: rgba(255, 216, 107, 0.55);
+    --accent: #1ea845;
+    --hud-bg: rgba(12, 16, 28, 0.86);
+    --pod-border: rgba(255, 230, 150, 0.75);
+    --arrow-col: rgba(255, 236, 168, 0.55);
+  }
+
+  body.theme-ice {
+    --bg: radial-gradient(circle at 50% 48%, #0e6aa8 0%, #072d54 45%, #030b1c 100%);
+    --ring: #6bf2ff;
+    --ring-glow: rgba(107, 242, 255, 0.55);
+    --accent: #00b8ff;
+    --pod-border: rgba(130, 240, 255, 0.8);
+    --arrow-col: rgba(140, 245, 255, 0.55);
+  }
+
+  body.theme-cyber {
+    --bg: radial-gradient(circle at 50% 48%, #3c106e 0%, #160833 48%, #060412 100%);
+    --ring: #ff3df0;
+    --ring-glow: rgba(255, 61, 240, 0.55);
+    --accent: #00f0ff;
+    --pod-border: rgba(0, 240, 255, 0.85);
+    --arrow-col: rgba(0, 240, 255, 0.52);
+  }
+
+  body.theme-gold {
+    --bg: radial-gradient(circle at 50% 48%, #b37412 0%, #4d2606 46%, #140804 100%);
+    --ring: #ffe885;
+    --ring-glow: rgba(255, 232, 133, 0.6);
+    --accent: #d99b18;
+    --pod-border: rgba(255, 232, 133, 0.85);
+    --arrow-col: rgba(255, 232, 133, 0.55);
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #120408;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    color: #fff;
+  }
+
+  #table {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  #penguin-ice-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 2;
+    contain: strict;
+    transform: translateZ(0);
+  }
+  .penguin-sprite {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80px;
+    height: 88px;
+    pointer-events: none;
+    transform-origin: 40px 80px;
+    will-change: transform;
+  }
+
+  /* Futuristic holo-grid lines */
+  #holo-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.14;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.22) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.22) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  /* Futuristic double holo rings */
+  #ring-outer {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    width: 80vw;
+    height: 68vh;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 3px solid var(--ring);
+    box-shadow: 0 0 14px var(--ring-glow);
+    pointer-events: none;
+  }
+  #ring-inner {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    width: 62vw;
+    height: 52vh;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1.5px dashed rgba(255,255,255,0.32);
+    pointer-events: none;
+  }
+
+  /* Christmas corner garlands (shown on Christmas & Gold themes) */
+  .garland {
+    position: absolute;
+    top: -4px;
+    width: 140px;
+    height: 85px;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0.9;
+  }
+  .garland.tl { left: -4px; }
+  .garland.tr { right: -4px; transform: scaleX(-1); }
+  body.theme-cyber .garland { display: none; }
+  body:not(.theme-ice):not(.theme-cyber):not(.theme-gold) #holo-grid,
+  body:not(.theme-ice):not(.theme-cyber):not(.theme-gold) #ring-outer,
+  body:not(.theme-ice):not(.theme-cyber):not(.theme-gold) #ring-inner,
+  body:not(.theme-ice):not(.theme-cyber):not(.theme-gold) .garland,
+  body:not(.theme-ice):not(.theme-cyber):not(.theme-gold) .xmas-decor { display: none; }
+
+  /* Moving Direction Arrows (GPU-composited) */
+  #dir-arrows {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    width: min(40vw, 58vh);
+    height: min(40vw, 58vh);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: 0.92;
+  }
+  #dir-arrows svg {
+    display: block;
+    will-change: transform;
+    animation: spinCW 14s linear infinite;
+  }
+  #dir-arrows.ccw svg {
+    animation: spinCCW 14s linear infinite;
+  }
+  @keyframes spinCW {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes spinCCW {
+    from { transform: scaleX(-1) rotate(0deg); }
+    to { transform: scaleX(-1) rotate(360deg); }
+  }
+
+  /* Christmas Board Decorations (Santa, Reindeer, Tree, Presents, Candy Canes) */
+  .xmas-decor {
+    position: absolute;
+    pointer-events: none;
+    z-index: 5;
+  }
+  body.theme-cyber .xmas-decor { display: none; }
+  #decor-sleigh { left: 17vw; top: 4.5vh; width: 170px; height: 68px; opacity: 0.92; }
+  #decor-tree   { right: 17vw; top: 3.5vh; width: 88px; height: 105px; opacity: 0.95; }
+  #decor-gifts  { left: 2.2vw; bottom: 2.5vh; width: 92px; height: 74px; opacity: 0.95; }
+  #decor-cane   { right: 2.4vw; bottom: 3vh; width: 78px; height: 84px; opacity: 0.92; }
+
+  /* Top Controls (Minimal: Menu + Theme) */
+  #top-bar {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    z-index: 30;
+    display: flex;
+    gap: 10px;
+  }
+  .hud-btn {
+    background: var(--hud-bg);
+    color: #fff;
+    border: 2px solid var(--pod-border);
+    border-radius: 12px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+  }
+  .hud-btn.focused {
+    border-color: #fff;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px #ffe76b, 0 0 14px var(--ring-glow);
+    transform: none;
+  }
+
+  /* Player Pods (Sleek Futuristic Holo Cards) */
+  .pod {
+    position: absolute;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pod.bottom { left: 8.5vw; bottom: 4.5vh; }
+  .pod.left   { left: 2.2vw; top: 23vh; }
+  .pod.top    { left: 60vw; top: 3.5vh; }
+  .pod.right  { right: 2.2vw; top: 25vh; }
+
+  .nameplate {
+    background: var(--hud-bg);
+    padding: 3px 14px 3px 10px;
+    border-radius: 6px;
+    font-size: clamp(13px, 1.4vw, 17px);
+    font-weight: 800;
+    border: 1.5px solid var(--pod-border);
+    letter-spacing: 0.4px;
+  }
+  .pod.active .nameplate {
+    background: linear-gradient(90deg, var(--accent), #11192e);
+    border-color: #fff;
+    color: #fff9c4;
+  }
+
+  .pod-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .avatar {
+    position: relative;
+    width: clamp(56px, 6.4vw, 84px);
+    height: clamp(56px, 6.4vw, 84px);
+    border-radius: 12px;
+    border: 2.5px solid var(--pod-border);
+    background: #0e172b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pod.active .avatar {
+    border-color: #fff;
+    box-shadow: 0 0 22px 6px var(--ring);
+    transform: scale(1.06);
+  }
+  .avatar svg { width: 88%; height: 88%; }
+
+  .badge {
+    min-width: 30px;
+    height: 38px;
+    background: var(--hud-bg);
+    color: #fff;
+    border: 2px solid var(--pod-border);
+    border-radius: 8px;
+    font-size: 19px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 7px;
+  }
+
+  .uno-tag {
+    position: absolute;
+    top: -10px;
+    right: -14px;
+    background: #ff2424;
+    color: #ffe44d;
+    border: 2px solid #fff;
+    border-radius: 10px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 900;
+    display: none;
+  }
+  .uno-tag.show { display: block; }
+
+  /* Opponent Fans */
+  .opp-hand {
+    position: absolute;
+    z-index: 8;
+    display: flex;
+    pointer-events: none;
+  }
+  .opp-hand.top   { left: 50%; top: 7vh; transform: translateX(-50%); }
+  .opp-hand.left  { left: 10.5vw; top: 47vh; transform: translateY(-50%) rotate(18deg); }
+  .opp-hand.right { right: 10.5vw; top: 47vh; transform: translateY(-50%) rotate(-18deg); }
+
+  .mini-back {
+    width: clamp(32px, 3.4vw, 48px);
+    height: clamp(46px, 5vw, 68px);
+    border-radius: 7px;
+    background: linear-gradient(160deg, #162447 0%, #090f20 100%);
+    border: 2px solid #ffffff;
+    margin-left: -15px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 9px rgba(0,0,0,0.6), inset 0 0 0 1.5px #ffd84d;
+  }
+  .mini-back:first-child { margin-left: 0; }
+  .mini-back::before {
+    content: '';
+    position: absolute;
+    inset: 5px 3px;
+    border-radius: 50%;
+    border: 1.5px solid #ffe76b;
+    background: linear-gradient(135deg, #e01b24 0%, #9c0810 55%, #167a2e 100%);
+    transform: rotate(-20deg);
+  }
+  .mini-back::after {
+    content: 'Color Cards';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffe84d;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 10px;
+    text-shadow: 1px 1px 0 #000;
+    transform: rotate(-20deg);
+  }
+
+  /* Draw Pile */
+  #draw-btn {
+    position: absolute;
+    left: 26vw;
+    top: 23vh;
+    z-index: 20;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transform: rotate(-22deg) skewX(8deg);
+  }
+  .draw-stack {
+    width: clamp(64px, 6.8vw, 94px);
+    height: clamp(92px, 9.8vw, 136px);
+    border-radius: 10px;
+    background: #111624;
+    border: 3.5px solid #fff;
+    box-shadow: 4px 6px 0 #c7cedb, 8px 12px 0 #8a94a8, 12px 16px 20px rgba(0,0,0,0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .draw-stack::before {
+    content: '';
+    position: absolute;
+    width: 115%;
+    height: 68%;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #d91c24, #147a32);
+    transform: rotate(-24deg);
+  }
+  .draw-stack span {
+    position: relative;
+    z-index: 2;
+    color: #ffd83b;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(16px, 2vw, 26px);
+    text-shadow: 2px 2px 0 #000;
+    transform: rotate(-22deg);
+  }
+  #draw-btn.focused .draw-stack {
+    border-color: #ffe76b;
+    box-shadow: 0 0 0 3px #ffe76b, 0 0 16px var(--ring);
+  }
+  #draw-pill {
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    transform: translateX(-50%) rotate(22deg);
+    background: var(--hud-bg);
+    color: #ffe885;
+    border: 1.5px solid var(--ring);
+    border-radius: 10px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  /* Discard Pile */
+  #discard-area {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    transform: translate(-50%, -50%);
+    width: clamp(96px, 10.5vw, 142px);
+    height: clamp(140px, 15.5vw, 206px);
+    z-index: 10;
+    pointer-events: none;
+  }
+  #color-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 175%;
+    height: 125%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 5px solid #fff;
+  }
+  .discard-slot { position: absolute; inset: 0; }
+
+  /* Cards (High-Definition Vector SVG Color Cards + Christmas Accents) */
+  .card {
+    position: relative;
+    width: clamp(78px, 8.2vw, 114px);
+    height: clamp(112px, 11.8vw, 164px);
+    border-radius: 14px;
+    background: #ffffff;
+    padding: 0;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.68), 0 0 0 1px rgba(255,255,255,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+  #discard-area .card {
+    width: 100%;
+    height: 100%;
+  }
+  .card-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  .card-in {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 2px 5px rgba(255,255,255,0.42), inset 0 -3px 6px rgba(0,0,0,0.22);
+  }
+  .card-in.red    { background: linear-gradient(160deg, #ff2a38 0%, #c9000d 100%); }
+  .card-in.green  { background: linear-gradient(160deg, #2be357 0%, #0d8225 100%); }
+  .card-in.blue   { background: linear-gradient(160deg, #1b98ff 0%, #0049bf 100%); }
+  .card-in.yellow { background: linear-gradient(160deg, #ffe626 0%, #e09600 100%); }
+  .card-in.wild   { background: linear-gradient(160deg, #232836 0%, #0a0c12 100%); }
+
+  .c-xmas {
+    position: absolute;
+    width: clamp(18px, 2vw, 26px);
+    height: clamp(18px, 2vw, 26px);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .c-xmas.tr { top: 2px; right: 2px; }
+  .c-xmas.bl { bottom: 2px; left: 2px; transform: rotate(180deg); }
+  .c-snow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 11px;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(circle at 14% 0, #fff 0 6px, transparent 6.5px),
+                radial-gradient(circle at 38% 0, #fff 0 5px, transparent 5.5px),
+                radial-gradient(circle at 64% 0, #fff 0 6.5px, transparent 7px),
+                radial-gradient(circle at 86% 0, #fff 0 5.5px, transparent 6px);
+    opacity: 0.88;
+  }
+  .oval {
+    position: absolute;
+    width: 86%;
+    height: 78%;
+    border-radius: 50%;
+    border: 3.5px solid rgba(255,255,255,0.95);
+    background: linear-gradient(145deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.05) 100%);
+    transform: rotate(24deg);
+  }
+  .card-in.wild .oval {
+    background: conic-gradient(#ff2a38 0deg 90deg, #2be357 90deg 180deg, #ffe626 180deg 270deg, #1b98ff 270deg 360deg);
+  }
+  .c-corner {
+    position: absolute;
+    font-family: 'Arial Black', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    line-height: 1;
+    font-size: clamp(13px, 1.4vw, 18px);
+    color: #fff;
+    text-shadow:
+      -1.5px -1.5px 0 #000,
+       1.5px -1.5px 0 #000,
+      -1.5px  1.5px 0 #000,
+       1.5px  1.5px 0 #000,
+       2px    2.5px 0 rgba(0,0,0,0.75);
+    z-index: 3;
+  }
+  .c-corner.tl { top: 5px; left: 6px; }
+  .c-corner.br { bottom: 5px; right: 6px; transform: rotate(180deg); }
+  .c-val {
+    position: relative;
+    z-index: 2;
+    font-family: 'Arial Black', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-size: clamp(28px, 3.2vw, 46px);
+    color: #fff;
+    text-shadow:
+      -2px -2px 0 #000,
+       2px -2px 0 #000,
+      -2px  2px 0 #000,
+       2px  2px 0 #000,
+       0   -2px 0 #000,
+       0    2px 0 #000,
+      -2px  0   0 #000,
+       2px  0   0 #000,
+       4px  5px 0 rgba(0,0,0,0.68);
+  }
+  .c-val.underlined {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 3px;
+  }
+
+  /* Human Hand */
+  #hand {
+    position: absolute;
+    left: 50%;
+    bottom: 2.2vh;
+    transform: translateX(-50%);
+    z-index: 22;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    max-width: 64vw;
+    padding: 16px 14px 4px;
+  }
+  .hand-card { margin-left: -20px; }
+  .hand-card:first-child { margin-left: 0; }
+  .hand-card.dim { opacity: 0.58; }
+  .hand-card.playable { transform: translateY(-10px); }
+  .hand-card { will-change: transform; }
+  .hand-card.focused {
+    transform: translateY(-28px) scale(1.1) !important;
+    z-index: 50 !important;
+    opacity: 1 !important;
+    box-shadow: 0 0 0 4px #ffe76b, 0 8px 12px rgba(0,0,0,0.65);
+  }
+
+  /* Color Cards Button (Christmassy Ornament Badge) */
+  #uno-btn {
+    position: absolute;
+    right: 13vw;
+    bottom: 4.2vh;
+    z-index: 25;
+    width: 94px;
+    height: 94px;
+    border-radius: 50%;
+    border: 3.5px solid #ffe76b;
+    background:
+      radial-gradient(circle at 30% 24%, rgba(255,255,255,0.48) 0 12%, transparent 26%),
+      radial-gradient(circle at 35% 32%, #ff5252 0%, #c90c1c 56%, #68000a 100%);
+    color: #fff6c2;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 23px;
+    letter-spacing: 0.6px;
+    text-shadow: 0 2px 0 #4d0006, 0 0 8px rgba(255, 231, 107, 0.7);
+    box-shadow: 0 0 0 3px #18803c, 0 8px 20px rgba(0,0,0,0.68), inset 0 3px 6px rgba(255,255,255,0.42);
+    transform: rotate(-8deg);
+    cursor: pointer;
+    opacity: 0.72;
+    overflow: visible;
+    transition: transform 0.14s ease, opacity 0.14s ease;
+  }
+  #uno-btn::before {
+    content: "";
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 11px;
+    border-radius: 5px 5px 2px 2px;
+    background: linear-gradient(180deg, #fff3a1, #d49b1a);
+    border: 2px solid #7d5605;
+    box-shadow: 0 -6px 0 -4px #ffe76b;
+    pointer-events: none;
+  }
+  #uno-btn::after {
+    content: "🎄";
+    position: absolute;
+    top: -10px;
+    right: -8px;
+    font-size: 22px;
+    font-style: normal;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.65));
+    pointer-events: none;
+  }
+  #uno-btn.ready {
+    opacity: 1;
+    border-color: #ffffff;
+    box-shadow: 0 0 0 4px #22c55e, 0 0 24px rgba(255, 231, 107, 0.95), 0 8px 20px rgba(0,0,0,0.7);
+    animation: pulse 1.05s infinite;
+  }
+  #uno-btn.focused {
+    opacity: 1;
+    transform: rotate(-8deg) scale(1.1);
+    border-color: #ffffff;
+    box-shadow: 0 0 0 4px #ffe76b, 0 0 26px rgba(255,231,107,0.95);
+  }
+
+  /* Wild Color Modal */
+  #wifi-modal {
+    position: absolute;
+    inset: 0;
+    z-index: 68;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 10, 26, 0.92);
+  }
+  #wifi-modal.show { display: flex; }
+  .code-row { display: flex; gap: 10px; justify-content: center; margin: 12px 0 18px; }
+  .code-dig {
+    width: 56px; height: 64px; border-radius: 12px; border: 2px solid var(--pod-border);
+    background: #0d1730; color: #ffe76b; font-size: 30px; font-weight: 900; cursor: pointer;
+  }
+  .code-dig.focused { border-color: #fff; box-shadow: 0 0 0 3px #ffe76b; transform: none; }
+  #pass-modal {
+    position: absolute;
+    inset: 0;
+    z-index: 65;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 10, 26, 0.92);
+  }
+  #pass-modal.show { display: flex; }
+  #wild-modal {
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    transform: translate(-50%, -50%);
+    z-index: 45;
+    background: rgba(10, 14, 26, 0.95);
+    border: 3px solid var(--ring);
+    border-radius: 20px;
+    padding: 18px 22px;
+    display: none;
+    text-align: center;
+  }
+  #wild-modal.show { display: block; }
+  #wild-modal h3 { margin: 0 0 12px; color: #ffe46b; font-size: 18px; }
+  .wild-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .wild-opt {
+    padding: 14px 24px;
+    border-radius: 12px;
+    border: 3px solid #fff;
+    color: #fff;
+    font-weight: 900;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .wild-opt.red    { background: #e51c24; }
+  .wild-opt.green  { background: #1ea845; }
+  .wild-opt.yellow { background: #ffe124; color: #111; }
+  .wild-opt.blue   { background: #0077e6; }
+  .wild-opt.focused { transform: none; box-shadow: 0 0 0 3px #ffe76b; }
+
+  /* Toast */
+  #toast {
+    position: absolute;
+    left: 50%;
+    top: 19vh;
+    transform: translateX(-50%);
+    z-index: 35;
+    background: var(--hud-bg);
+    border: 2px solid var(--ring);
+    color: #fff;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-size: 15px;
+    font-weight: 800;
+    opacity: 0;
+  }
+  #toast.show { opacity: 1; }
+
+  /* Menu / Win Modal */
+  #modal {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    background: rgba(6, 8, 16, 0.84);
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  #modal.show { display: flex; }
+  .modal-box {
+    background: linear-gradient(175deg, #162442 0%, #0a1122 100%);
+    border: 2.5px solid var(--ring);
+    border-radius: 22px;
+    padding: 24px 28px;
+    text-align: center;
+    max-width: 480px;
+    width: 92%;
+    box-shadow: 0 22px 54px rgba(0,0,0,0.82), inset 0 1px 0 rgba(255,255,255,0.16);
+  }
+  .modal-box h2 { margin: 0 0 8px; color: #ffe46b; font-size: 26px; letter-spacing: 0.4px; }
+  .modal-box p { margin: 0 0 16px; font-size: 14px; color: #cfe0ff; line-height: 1.4; }
+  .modal-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  #modal {
+    background:
+      radial-gradient(circle at 18% 20%, rgba(255,255,255,0.12) 0 1.5px, transparent 2px),
+      radial-gradient(circle at 82% 24%, rgba(255,240,170,0.14) 0 1.8px, transparent 2.4px),
+      radial-gradient(circle at 28% 78%, rgba(255,255,255,0.10) 0 1.5px, transparent 2px),
+      radial-gradient(circle at 74% 82%, rgba(255,255,255,0.11) 0 1.6px, transparent 2px),
+      radial-gradient(ellipse at 50% 15%, rgba(24, 78, 48, 0.72) 0%, rgba(7, 13, 28, 0.93) 75%);
+  }
+  #modal .modal-box {
+    position: relative;
+    overflow: hidden;
+    max-width: 680px;
+    padding: 24px 26px 22px;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255, 224, 120, 0.14), transparent 55%),
+      linear-gradient(170deg, #143928 0%, #0d241c 48%, #220d15 100%);
+    border: 3px solid #ffd54f;
+    border-radius: 24px;
+    box-shadow:
+      0 0 0 3px rgba(185, 28, 44, 0.78),
+      0 26px 64px rgba(0, 0, 0, 0.88),
+      inset 0 2px 0 rgba(255, 255, 255, 0.25);
+  }
+  #modal .modal-box::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 7px;
+    background: repeating-linear-gradient(
+      -45deg,
+      #d92b2b 0 14px,
+      #ffffff 14px 28px,
+      #1b8a42 28px 42px,
+      #ffd54f 42px 56px
+    );
+    opacity: 0.95;
+  }
+  .uno-lights {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin: -4px 0 8px;
+  }
+  .uno-bulb {
+    width: 11px;
+    height: 15px;
+    border-radius: 50% 50% 45% 45%;
+    display: inline-block;
+    box-shadow: 0 0 10px currentColor, 0 2px 4px rgba(0,0,0,0.5);
+    animation: unoTwinkle 1.8s ease-in-out infinite alternate;
+  }
+  .uno-bulb.r { background: #ff4d4d; color: #ff4d4d; animation-delay: 0s; }
+  .uno-bulb.g { background: #38e56e; color: #38e56e; animation-delay: 0.45s; }
+  .uno-bulb.y { background: #ffe066; color: #ffe066; animation-delay: 0.9s; }
+  .uno-bulb.b { background: #56c2ff; color: #56c2ff; animation-delay: 1.35s; }
+  @keyframes unoTwinkle {
+    0% { opacity: 0.65; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1.08); }
+  }
+  #modal .modal-box h2 {
+    margin-bottom: 4px;
+    font-size: 29px;
+    font-weight: 900;
+    color: #ffe878;
+    text-shadow: 0 2px 0 #7a141d, 0 4px 12px rgba(0,0,0,0.75);
+    letter-spacing: 0.6px;
+  }
+  #modal .modal-box p {
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: #d7f0e6;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+  }
+  #modal .modal-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    text-align: left;
+  }
+  .m-sec {
+    background: linear-gradient(180deg, rgba(18, 56, 38, 0.56) 0%, rgba(10, 26, 22, 0.68) 100%);
+    border: 1.5px solid rgba(255, 218, 110, 0.28);
+    border-radius: 15px;
+    padding: 10px 12px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  .m-sec-lbl {
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #ffe47a;
+    margin: 0 0 8px 2px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+  }
+  .m-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 10px;
+  }
+  #modal .modal-btns .m-btn {
+    width: 100%;
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    border: 1.5px solid rgba(255, 232, 160, 0.35);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  #modal .modal-btns #m-new {
+    background: linear-gradient(180deg, #2ed166 0%, #16803b 100%);
+    border-color: rgba(180, 255, 205, 0.65);
+  }
+  #modal .modal-btns .m-btn.alt {
+    background: linear-gradient(180deg, #1f443d 0%, #122826 100%);
+    border-color: rgba(255, 224, 130, 0.32);
+  }
+  #modal .modal-btns #m-resume {
+    background: linear-gradient(180deg, #277ee0 0%, #12488f 100%);
+    border-color: rgba(160, 215, 255, 0.58);
+  }
+  #modal .modal-btns .m-audio-row {
+    display: grid;
+    grid-template-columns: 1fr 1.8fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  #modal .modal-btns #m-trivia {
+    background: linear-gradient(180deg, #c62828 0%, #781018 100%);
+    border-color: rgba(255, 205, 135, 0.55);
+  }
+  #modal .modal-btns .m-btn.focused {
+    border-color: #ffffff !important;
+    box-shadow: 0 0 0 3px #ffe76b, 0 0 18px rgba(255,231,107,0.92) !important;
+    transform: scale(1.02);
+  }
+  .m-btn {
+    padding: 11px 16px;
+    border-radius: 12px;
+    border: 2px solid rgba(255,255,255,0.45);
+    background: linear-gradient(180deg, #27b94f 0%, #157c31 100%);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.28);
+  }
+  .m-btn.alt { background: linear-gradient(180deg, #283a5c 0%, #1a2740 100%); }
+  .m-btn.focused { transform: none; box-shadow: 0 0 0 3px #ffe76b; }
+
+  /* Classic Color Cards Modes & House Rules */
+  .card-in.magenta { background: linear-gradient(155deg, #e91e63, #880e4f); }
+  .card-in.teal    { background: linear-gradient(155deg, #00bfa5, #004d40); }
+  .card-in.orange  { background: linear-gradient(155deg, #ff6d00, #bf360c); }
+  .card-in.purple  { background: linear-gradient(155deg, #8e24aa, #4a148c); }
+  body.dark-side #stage, body.dark-side { filter: none; }
+  body.dark-side #ring-outer { border-color: #ff3df0; box-shadow: 0 0 28px rgba(255,61,240,0.6); }
+  .cb-tag { position: absolute; top: 50%; left: 5px; transform: translateY(-50%); font-size: 11px; font-weight: 900; background: rgba(0,0,0,0.72); color: #fff; padding: 1px 4px; border-radius: 4px; z-index: 3; }
+  .team-tag { font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 6px; margin-left: 5px; background: #1e88e5; color: #fff; }
+  .team-tag.t1 { background: #e53935; }
+  .pod.out { opacity: 0.42; filter: grayscale(0.8); }
+  #jump-btn { position: absolute; left: 14vw; bottom: 5vh; z-index: 26; padding: 11px 22px; border-radius: 999px; border: 2px solid #fff; background: linear-gradient(180deg, #00e676, #00a152); color: #052212; font-weight: 900; font-size: clamp(14px, 1.5vw, 19px); box-shadow: 0 0 24px rgba(0,230,118,0.85); cursor: pointer; display: none; }
+  #jump-btn.show { display: block; animation: pulse 1s infinite; }
+  #jump-btn.focused { box-shadow: 0 0 0 3px #ffe76b, 0 0 16px #ffe76b; transform: none; }
+  #rules-modal, #swap-modal, #challenge-modal, #guide-modal { position: fixed; inset: 0; background: rgba(4,10,24,0.86); display: none; align-items: center; justify-content: center; z-index: 95; }
+  #rules-modal.show, #swap-modal.show, #challenge-modal.show, #guide-modal.show { display: flex; }
+  .guide-list { text-align: left; max-height: 54vh; overflow-y: auto; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 13px; line-height: 1.45; color: #e6f4ff; }
+  .guide-list h3 { margin: 8px 0 4px; color: #ffe680; font-size: 15px; }
+  .guide-list h3:first-child { margin-top: 0; }
+  .guide-list b { color: #fff; }
+  .rules-box {
+    width: min(92vw, 780px);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: linear-gradient(175deg, #13254a 0%, #091328 100%);
+    border: 2.5px solid #ffd54f;
+    border-radius: 20px;
+    padding: 18px 24px 20px;
+    text-align: center;
+    box-shadow: 0 22px 56px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.16);
+  }
+  .rules-box h2 { margin: 0 0 4px; color: #ffe680; font-size: 25px; }
+  .rules-box p {
+    margin: 0 0 12px;
+    color: #d6e8ff;
+    font-size: 13px;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 7px 12px;
+  }
+  .rules-sec-lbl {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #ffe47a;
+    margin: 8px 0 6px 2px;
+  }
+  .rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-bottom: 12px; }
+  .r-btn {
+    border: 1.5px solid rgba(255,255,255,0.22);
+    border-radius: 11px;
+    padding: 9px 13px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #e9f2ff;
+    background: rgba(255,255,255,0.06);
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .r-btn b {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    color: #cfe0ff;
+    white-space: nowrap;
+  }
+  .r-btn.on { border-color: #5cd665; background: rgba(39,138,54,0.34); }
+  .r-btn.on b { background: #26b849; color: #ffffff; }
+  #r-mode, #r-goal {
+    background: linear-gradient(180deg, rgba(35,92,184,0.45), rgba(18,52,115,0.45));
+    border-color: rgba(130,195,255,0.42);
+  }
+  #r-mode b, #r-goal b { background: #ffe46b; color: #162238; }
+  .r-btn.focused { border-color: #ffe76b !important; box-shadow: 0 0 0 3px #ffe76b, 0 0 14px rgba(255,231,107,0.85) !important; transform: none; }
+  .wild-opt.magenta { background: linear-gradient(155deg, #e91e63, #880e4f); }
+  .wild-opt.teal    { background: linear-gradient(155deg, #00bfa5, #004d40); }
+  .wild-opt.orange  { background: linear-gradient(155deg, #ff6d00, #bf360c); }
+  .wild-opt.purple  { background: linear-gradient(155deg, #8e24aa, #4a148c); }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
+  }
+  .flying-card {
+    position: fixed;
+    z-index: 80;
+    pointer-events: none;
+    margin: 0 !important;
+    transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.46s ease;
+    will-change: transform, opacity;
+    box-shadow: 0 18px 36px rgba(0,0,0,0.75);
+  }
+  .flying-back {
+    width: clamp(64px, 6.8vw, 94px);
+    height: clamp(92px, 9.8vw, 136px);
+    border-radius: 10px;
+    background: #111624;
+    border: 3px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .flying-back::before {
+    content: '';
+    position: absolute;
+    width: 115%;
+    height: 68%;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #d91c24, #147a32);
+    transform: rotate(-24deg);
+  }
+  .flying-back::after {
+    content: 'Color Cards';
+    position: relative;
+    z-index: 2;
+    color: #ffd83b;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 20px;
+    text-shadow: 2px 2px 0 #000;
+    transform: rotate(-22deg);
+  }
+  #discard-area.pop {
+    animation: discPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes discPop {
+    0% { transform: translate(-50%, -50%) scale(1.14); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+  }
+  #action-banner {
+    position: absolute;
+    left: 50%;
+    top: 30%;
+    transform: translate(-50%, -50%) scale(0.6);
+    z-index: 75;
+    pointer-events: none;
+    padding: 10px 28px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(16,24,48,0.95), rgba(185,20,28,0.92));
+    border: 3px solid #ffe76b;
+    color: #fff9c4;
+    font-size: clamp(22px, 3vw, 38px);
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 1px;
+    text-shadow: 2px 3px 0 #000;
+    box-shadow: 0 12px 34px rgba(0,0,0,0.75), 0 0 28px rgba(255,216,107,0.55);
+    opacity: 0;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    white-space: nowrap;
+  }
+  #action-banner.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .swap-pack {
+    position: fixed;
+    z-index: 82;
+    pointer-events: none;
+    width: 78px;
+    height: 112px;
+    transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.72s ease;
+    will-change: transform, opacity;
+  }
+  .swap-pack-card {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    background: #111624;
+    border: 3px solid #ffe76b;
+    box-shadow: 0 12px 26px rgba(0,0,0,0.75);
+    overflow: hidden;
+  }
+  .swap-pack-card::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #d91c24, #147a32);
+    transform: rotate(-18deg);
+  }
+  .swap-pack-card:nth-child(1) { transform: translate(-7px, 4px) rotate(-10deg); opacity: 0.82; }
+  .swap-pack-card:nth-child(2) { transform: translate(6px, -3px) rotate(8deg); opacity: 0.92; }
+  .swap-pack-card:nth-child(3) { transform: translate(0, 0) rotate(0deg); }
+  .swap-pack-badge {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    background: rgba(10, 16, 32, 0.92);
+    color: #ffe76b;
+    border: 2px solid #ffe76b;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 18px;
+    font-weight: 900;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.7);
+  }
+  .pod.swap-flash {
+    animation: podSwapFlash 0.85s ease;
+    box-shadow: 0 0 0 4px #ffe76b, 0 0 28px rgba(255, 231, 107, 0.95) !important;
+  }
+  @keyframes podSwapFlash {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.12); }
+    65% { transform: scale(0.97); }
+    100% { transform: scale(1); }
+  }
+  #hand.hand-swap-in .hand-card {
+    animation: handSwapIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes handSwapIn {
+    0% { opacity: 0.25; transform: translateY(-34px) scale(0.84); }
+    100% { opacity: 1; }
+  }
+  .card-flip-3d {
+    animation: cardFlip3d 0.62s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes cardFlip3d {
+    0% { transform: rotateY(0deg) scale(1); }
+    45% { transform: rotateY(90deg) scale(1.1); }
+    100% { transform: rotateY(0deg) scale(1); }
+  }
+  #discard-area.card-flip-3d {
+    animation: discFlip3d 0.62s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .pod-fx-badge {
+    position: fixed;
+    z-index: 86;
+    pointer-events: none;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-style: italic;
+    font-size: 20px;
+    color: #fff;
+    border: 2.5px solid #fff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.65);
+    animation: podFxPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+  }
+  @keyframes podFxPop {
+    0% { opacity: 0; transform: translate(-50%, -20%) scale(0.5); }
+    22% { opacity: 1; transform: translate(-50%, -75%) scale(1.18); }
+    75% { opacity: 1; transform: translate(-50%, -95%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -130%) scale(0.9); }
+  }
+  .pod.skip-shake {
+    animation: skipShake 0.48s ease;
+  }
+  @keyframes skipShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-10px); }
+    45% { transform: translateX(10px); }
+    70% { transform: translateX(-6px); }
+  }
+  .discard-burst {
+    position: fixed;
+    left: 50%;
+    top: 48%;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 6px solid #ffe76b;
+    pointer-events: none;
+    z-index: 78;
+    animation: discBurst 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+  }
+  @keyframes discBurst {
+    0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.55); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.85); }
+  }
+  #stack-pillar {
+    position: fixed;
+    left: 50%;
+    top: 48%;
+    transform: translate(-50%, -88%);
+    width: 140px;
+    height: 220px;
+    pointer-events: none;
+    z-index: 76;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  #stack-pillar.show { display: flex; }
+  .stack-beam {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 118px;
+    height: 195px;
+    background: linear-gradient(to top, rgba(168,85,247,0.72), rgba(217,70,239,0.28) 55%, rgba(217,70,239,0) 100%);
+    border-radius: 50% 50% 24px 24px / 20% 20% 10px 10px;
+  }
+  #stack-num {
+    position: relative;
+    z-index: 2;
+    margin-top: 18px;
+    font-size: clamp(46px, 5.5vw, 72px);
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 4px 0 #4a044e, 0 0 22px rgba(232,121,249,0.95);
+    animation: stackNumPop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes stackNumPop {
+    0% { transform: scale(0.55); opacity: 0.4; }
+    60% { transform: scale(1.22); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .center-emblem-fx {
+    position: fixed;
+    left: 50%;
+    top: 46%;
+    z-index: 84;
+    pointer-events: none;
+    font-size: clamp(82px, 10vw, 128px);
+    font-weight: 900;
+    line-height: 1;
+    color: #38bdf8;
+    text-shadow: 0 6px 0 rgba(0,0,0,0.65), 0 0 28px currentColor;
+    animation: centerEmblemPop 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+  }
+  @keyframes centerEmblemPop {
+    0% { opacity: 0; transform: translate(-50%, -35%) scale(0.35); }
+    24% { opacity: 1; transform: translate(-50%, -62%) scale(1.18); }
+    72% { opacity: 1; transform: translate(-50%, -65%) scale(1.0); }
+    100% { opacity: 0; transform: translate(-50%, -82%) scale(0.85); }
+  }
+  .reverse-spin-fx {
+    position: fixed;
+    left: 50%;
+    top: 48%;
+    z-index: 85;
+    pointer-events: none;
+    font-size: 64px;
+    font-weight: 900;
+    color: #ffe76b;
+    text-shadow: 0 4px 14px rgba(0,0,0,0.85);
+    animation: revSpinFx 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+  }
+  @keyframes revSpinFx {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+    35% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(180deg); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.9) rotate(360deg); }
+  }
+  .uno-shout-fx {
+    position: fixed;
+    left: 50%;
+    top: 38%;
+    z-index: 88;
+    pointer-events: none;
+    padding: 10px 30px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #ff2424, #b71c1c);
+    border: 4px solid #ffe44d;
+    color: #ffe44d;
+    font-size: 46px;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 2px;
+    text-shadow: 3px 3px 0 #000;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.7);
+    animation: unoShoutFx 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+  }
+  @keyframes unoShoutFx {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(-14deg); }
+    25% { opacity: 1; transform: translate(-50%, -50%) scale(1.22) rotate(-6deg); }
+    75% { opacity: 1; transform: translate(-50%, -50%) scale(1.02) rotate(-4deg); }
+    100% { opacity: 0; transform: translate(-50%, -70%) scale(0.9) rotate(0deg); }
+  }
+  @keyframes discFlip3d {
+    0% { transform: translate(-50%, -50%) rotateY(0deg) scale(1); }
+    45% { transform: translate(-50%, -50%) rotateY(90deg) scale(1.14); }
+    100% { transform: translate(-50%, -50%) rotateY(0deg) scale(1); }
+  }
+
+
+  /* TV Performance Mode (keeps cards at full quality) */
+  body.tv-mode #holo-grid { display: none !important; }
+  body.tv-mode .pod,
+  body.tv-mode #ring-outer,
+  body.tv-mode #color-ring,
+  body.tv-mode #draw-btn,
+  body.tv-mode #uno-btn,
+  body.tv-mode #jump-btn,
+  body.tv-mode .m-btn,
+  body.tv-mode .r-btn,
+  body.tv-mode .modal-box,
+  body.tv-mode .rules-box {
+    box-shadow: none !important;
+  }
+  body.tv-mode .f-item.focused:not(.hand-card) {
+    box-shadow: none !important;
+    outline: 3px solid #ffe76b !important;
+    outline-offset: 2px;
+  }
+
+
+  /* Portrait Phone Layout: big unclipped cards around screen & clean non-overlapping HUD */
+  @media (orientation: portrait) {
+    #top-bar {
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+    }
+    .hud-btn {
+      padding: 5px 9px;
+      font-size: 11px;
+      border-radius: 9px;
+    }
+    .avatar {
+      width: 44px;
+      height: 44px;
+    }
+    .nameplate {
+      font-size: 11px;
+      padding: 2px 8px;
+    }
+    .pod.top {
+      left: 50%;
+      transform: translateX(-50%);
+      top: 10vh;
+    }
+    .opp-hand.top {
+      top: 18.5vh;
+    }
+    .pod.left {
+      left: 3vw;
+      top: 26vh;
+    }
+    .opp-hand.left {
+      left: 3vw;
+      top: 35.5vh;
+      transform: none;
+    }
+    .pod.right {
+      right: 3vw;
+      top: 26vh;
+    }
+    .opp-hand.right {
+      right: 3vw;
+      top: 35.5vh;
+      transform: none;
+    }
+    .mini-back {
+      width: 34px;
+      height: 50px;
+      margin-left: -14px;
+    }
+    #draw-btn {
+      left: 10vw;
+      top: 48vh;
+      transform: rotate(-10deg);
+    }
+    .draw-stack {
+      width: 82px;
+      height: 118px;
+    }
+    #discard-area {
+      left: 60%;
+      top: 50%;
+      width: 112px;
+      height: 162px;
+    }
+    #dir-arrows {
+      left: 60%;
+      top: 50%;
+      width: 62vw;
+      height: 62vw;
+    }
+    .pod.bottom {
+      left: 3vw;
+      bottom: 26vh;
+    }
+    #uno-btn {
+      right: 3vw;
+      bottom: 26vh;
+      width: 92px;
+      height: 92px;
+      font-size: 25px;
+    }
+    #jump-btn {
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 27vh;
+    }
+    #hand {
+      max-width: 98vw;
+      bottom: 1.2vh;
+      padding: 36px 8px 8px;
+      overflow: visible;
+      justify-content: center;
+    }
+    #hand .hand-card {
+      width: 96px;
+      height: 138px;
+      margin-left: -14px;
+      flex-shrink: 0;
+    }
+    #hand .hand-card:first-child {
+      margin-left: 0;
+    }
+    #hand .hand-card .c-val {
+      font-size: 40px;
+    }
+    #hand .hand-card .c-corner {
+      font-size: 16px;
+    }
+    #hand .hand-card .c-xmas {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+
+  #your-turn-badge {
+    position: absolute;
+    left: 50%;
+    bottom: 20.5vh;
+    transform: translateX(-50%);
+    z-index: 24;
+    padding: 5px 18px;
+    border-radius: 999px;
+    border: 2.5px solid #ffffff;
+    background: linear-gradient(180deg, #ffe853 0%, #ffb300 100%);
+    color: #1c1000;
+    font-weight: 900;
+    font-size: clamp(13px, 1.45vw, 18px);
+    letter-spacing: 0.8px;
+    pointer-events: none;
+    display: none;
+  }
+  #your-turn-badge.show { display: block; }
+  #hand.not-turn { opacity: 0.72; }
+  .pod.bottom.active .avatar {
+    border-color: #ffe76b;
+    box-shadow: 0 0 0 3px #ffe76b;
+  }
+  .pod.bottom.active .nameplate {
+    background: linear-gradient(90deg, #ffb300, #d97706);
+    color: #1c1000;
+    border-color: #fff;
+  }
+  @media (orientation: portrait) {
+    #your-turn-badge {
+      bottom: 23.5vh;
+      font-size: 13px;
+      padding: 4px 14px;
+    }
+  }
+
+
+/* Festive Christmas Win Celebration Modal */
+#win-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 42%, rgba(16, 48, 92, 0.86), rgba(4, 10, 26, 0.94));
+}
+#win-modal.show { display: flex; }
+#win-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.win-card {
+  position: relative;
+  z-index: 2;
+  width: min(500px, 90vw);
+  padding: 26px 24px 22px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #133b2a 0%, #0b241a 56%, #240c12 100%);
+  border: 3.5px solid #ffd54f;
+  box-shadow: 0 0 0 4px #d9252d, 0 22px 60px rgba(0, 0, 0, 0.85), 0 0 42px rgba(255, 213, 79, 0.42);
+  text-align: center;
+  color: #fff;
+  animation: winPopIn 0.52s cubic-bezier(.22, 1.28, .36, 1) forwards;
+}
+.win-card::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 24px;
+  right: 24px;
+  height: 10px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffffff, #dff2ff);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+@keyframes winPopIn {
+  0% { opacity: 0; transform: scale(0.72) translateY(24px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes winFloat {
+  0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+  50% { transform: translateY(-7px) rotate(3deg) scale(1.06); }
+}
+.win-art {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 18px rgba(255, 213, 79, 0.5));
+  animation: winFloat 2.2s ease-in-out infinite;
+}
+.win-kicker {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(217, 37, 45, 0.9);
+  border: 1.5px solid #ffd54f;
+  color: #fff6c9;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+#win-title {
+  margin: 0 0 8px;
+  font-size: clamp(30px, 6vw, 42px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #ffe57f;
+  text-shadow: 0 3px 0 #7a1419, 0 6px 18px rgba(0, 0, 0, 0.7), 0 0 22px rgba(255, 213, 79, 0.55);
+}
+#win-sub {
+  margin: 0 0 20px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #e9f7ef;
+  line-height: 1.35;
+}
+.win-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.win-btn {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 999px;
+  font-size: 19px;
+  font-weight: 900;
+  cursor: pointer;
+  border: 2.5px solid rgba(255, 255, 255, 0.55);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.win-btn.primary {
+  background: linear-gradient(180deg, #ff525a 0%, #d9252d 55%, #910f16 100%);
+  border-color: #ffd54f;
+  font-size: 21px;
+  box-shadow: 0 8px 22px rgba(217, 37, 45, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+.win-btn.focused, .win-btn:focus {
+  outline: none;
+  border-color: #ffe76b !important;
+  box-shadow: 0 0 0 3.5px #ffe76b, 0 0 20px rgba(255, 231, 107, 0.9) !important;
+  transform: scale(1.03);
+}
+
+</style>
+<script src="xmas_music.js"></script>
+
+<style id="xmas-btn-glow-focus">
+#modal .m-btn.focused, #win-modal .win-btn.focused, #pass-modal .m-btn.focused,
+#wifi-modal .m-btn.focused, #wild-modal .wild-opt.focused, .hud-btn.focused,
+#draw-btn.focused, #uno-btn.focused, #jump-btn.focused {
+  transform: scale(1.07) !important;
+  filter: drop-shadow(0 0 6px #ffe76b) drop-shadow(0 0 20px rgba(255, 231, 107, 0.96)) !important;
+  z-index: 36 !important;
+}
+</style>
+</head>
+<body>
+<div id="table">
+  <div id="penguin-ice-layer"></div>
+  <div id="holo-grid"></div>
+  <div id="ring-outer"></div>
+  <div id="ring-inner"></div>
+
+  <!-- Christmas Holly Garlands -->
+  <svg class="garland tl" viewBox="0 0 150 90">
+    <path d="M0,0 Q55,14 105,6 Q65,36 14,32 Z" fill="#167830" stroke="#083814" stroke-width="2"/>
+    <path d="M0,14 Q32,50 42,82 Q8,58 0,36 Z" fill="#1fa142" stroke="#083814" stroke-width="2"/>
+    <circle cx="24" cy="22" r="6.5" fill="#ff2b33" stroke="#fff" stroke-width="1"/>
+    <circle cx="38" cy="17" r="5.5" fill="#e51c24" stroke="#fff" stroke-width="1"/>
+    <circle cx="90" cy="12" r="4" fill="#ffe878"/>
+    <circle cx="122" cy="18" r="3.5" fill="#7fe3ff"/>
+  </svg>
+  <svg class="garland tr" viewBox="0 0 150 90">
+    <path d="M0,0 Q55,14 105,6 Q65,36 14,32 Z" fill="#167830" stroke="#083814" stroke-width="2"/>
+    <path d="M0,14 Q32,50 42,82 Q8,58 0,36 Z" fill="#1fa142" stroke="#083814" stroke-width="2"/>
+    <circle cx="24" cy="22" r="6.5" fill="#ff2b33" stroke="#fff" stroke-width="1"/>
+    <circle cx="38" cy="17" r="5.5" fill="#e51c24" stroke="#fff" stroke-width="1"/>
+    <circle cx="90" cy="12" r="4" fill="#ffe878"/>
+    <circle cx="122" cy="18" r="3.5" fill="#7fe3ff"/>
+  </svg>
+
+  <!-- Christmas Board Art: Santa & Reindeer Sleigh, Tree, Gifts, Candy Canes -->
+  <svg class="xmas-decor" id="decor-sleigh" viewBox="0 0 220 90">
+    <!-- Reindeer -->
+    <ellipse cx="165" cy="54" rx="18" ry="11" fill="#8c5025"/>
+    <circle cx="182" cy="40" r="8" fill="#8c5025"/>
+    <circle cx="190" cy="40" r="3.5" fill="#ff2424"/>
+    <path d="M178,32 L173,20 M178,26 L183,22 M184,32 L189,20 M184,26 L180,22" stroke="#ffd875" stroke-width="2" stroke-linecap="round"/>
+    <line x1="154" y1="62" x2="150" y2="76" stroke="#6b3a17" stroke-width="3" stroke-linecap="round"/>
+    <line x1="172" y1="62" x2="177" y2="76" stroke="#6b3a17" stroke-width="3" stroke-linecap="round"/>
+    <!-- Second Reindeer -->
+    <ellipse cx="118" cy="56" rx="16" ry="10" fill="#75411c"/>
+    <circle cx="133" cy="44" r="7" fill="#75411c"/>
+    <path d="M130,37 L126,27 M135,37 L139,27" stroke="#ffd875" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="109" y1="64" x2="105" y2="76" stroke="#592f12" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="125" y1="64" x2="129" y2="76" stroke="#592f12" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Harness -->
+    <line x1="78" y1="54" x2="175" y2="44" stroke="#ffd86b" stroke-width="1.8" stroke-dasharray="4 3"/>
+    <!-- Sleigh & Santa -->
+    <path d="M22,68 Q55,74 86,58 L80,44 L30,44 Z" fill="#d91c24" stroke="#ffd86b" stroke-width="2.5"/>
+    <path d="M16,74 Q55,82 94,68" fill="none" stroke="#ffd86b" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="52" cy="34" r="9" fill="#ffd9c4"/>
+    <path d="M43,36 Q52,48 61,36 Z" fill="#fff"/>
+    <path d="M43,29 L52,15 L61,29 Z" fill="#e51c24"/>
+    <circle cx="52" cy="14" r="3.5" fill="#fff"/>
+    <rect x="34" y="34" width="12" height="12" rx="2" fill="#1ea845" stroke="#ffe124" stroke-width="1.5"/>
+  </svg>
+
+  <svg class="xmas-decor" id="decor-tree" viewBox="0 0 100 120">
+    <rect x="42" y="96" width="16" height="18" rx="2" fill="#6b3a17"/>
+    <polygon points="50,12 18,52 82,52" fill="#167a32" stroke="#0b451a" stroke-width="2"/>
+    <polygon points="50,34 12,76 88,76" fill="#1b943d" stroke="#0b451a" stroke-width="2"/>
+    <polygon points="50,56 8,100 92,100" fill="#21ab48" stroke="#0b451a" stroke-width="2"/>
+    <polygon points="50,3 54,12 63,12 56,18 58,27 50,21 42,27 44,18 37,12 46,12" fill="#ffe44d"/>
+    <circle cx="42" cy="44" r="4" fill="#ff2b33"/>
+    <circle cx="60" cy="62" r="4" fill="#ffe124"/>
+    <circle cx="34" cy="70" r="4" fill="#24a4ff"/>
+    <circle cx="55" cy="88" r="4.5" fill="#ff2b33"/>
+    <circle cx="28" cy="90" r="4" fill="#ffe124"/>
+    <circle cx="72" cy="92" r="4" fill="#24a4ff"/>
+  </svg>
+
+  <svg class="xmas-decor" id="decor-gifts" viewBox="0 0 110 85">
+    <rect x="10" y="34" width="44" height="40" rx="4" fill="#e51c24" stroke="#fff" stroke-width="2"/>
+    <rect x="28" y="34" width="8" height="40" fill="#ffe124"/>
+    <rect x="10" y="50" width="44" height="8" fill="#ffe124"/>
+    <rect x="58" y="22" width="42" height="52" rx="4" fill="#1ea845" stroke="#fff" stroke-width="2"/>
+    <rect x="75" y="22" width="8" height="52" fill="#ff333b"/>
+    <rect x="58" y="42" width="42" height="8" fill="#ff333b"/>
+    <circle cx="79" cy="18" r="5" fill="#ff333b" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="32" cy="30" r="5" fill="#ffe124" stroke="#fff" stroke-width="1.5"/>
+  </svg>
+
+  <svg class="xmas-decor" id="decor-cane" viewBox="0 0 90 95">
+    <path d="M35,85 L35,34 A16,16 0 0,1 67,34" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
+    <path d="M35,85 L35,34 A16,16 0 0,1 67,34" fill="none" stroke="#e51c24" stroke-width="13" stroke-linecap="round" stroke-dasharray="10 10"/>
+    <circle cx="35" cy="52" r="7" fill="#1ea845" stroke="#ffe124" stroke-width="2"/>
+  </svg>
+
+  <!-- Direction Arrows -->
+  <div id="dir-arrows">
+    <svg viewBox="0 0 300 300" width="100%" height="100%">
+      <path d="M 65 82 A 110 110 0 0 1 232 82" fill="none" stroke="var(--arrow-col)" stroke-width="12" stroke-linecap="round"/>
+      <polygon points="244,96 240,62 214,84" fill="var(--arrow-col)"/>
+      <path d="M 235 218 A 110 110 0 0 1 68 218" fill="none" stroke="var(--arrow-col)" stroke-width="12" stroke-linecap="round"/>
+      <polygon points="56,204 60,238 86,216" fill="var(--arrow-col)"/>
+    </svg>
+  </div>
+
+  <!-- Minimal Top Controls -->
+  <div id="top-bar">
+    <button class="hud-btn f-item" id="btn-menu" onclick="openMenu()">Menu</button>
+    <button class="hud-btn f-item" id="btn-rules" onclick="openRulesModal()">Modes &amp; Rules</button>
+    <button class="hud-btn f-item" id="btn-vol-dn" onclick="changeMusicVol(-0.2)">Vol -</button>
+    <button class="hud-btn f-item" id="btn-music" onclick="toggleMusic()">Music: 80%</button>
+    <button class="hud-btn f-item" id="btn-vol-up" onclick="changeMusicVol(0.2)">Vol +</button>
+    <button class="hud-btn f-item" id="btn-next-song" onclick="nextMusicSong()">Next (1/38)</button>
+    <button class="hud-btn f-item" id="btn-theme" onclick="cycleTheme()">Theme: Christmas</button>
+  </div>
+
+  <div id="toast">Your Turn!</div>
+  <div id="action-banner"></div>
+  <div id="stack-pillar"><div class="stack-beam"></div><div id="stack-num">+2</div></div>
+
+  <!-- Draw Pile Button -->
+  <button class="f-item" id="draw-btn" onclick="humanDraw()">
+    <div class="draw-stack"><span>Color Cards</span></div>
+    <div id="draw-pill">Draw Card</div>
+  </button>
+
+  <!-- Discard Pile -->
+  <div id="discard-area">
+    <div id="color-ring"></div>
+    <div id="discard-cards"></div>
+  </div>
+
+  <!-- Wi-Fi Multiplayer Modal -->
+  <div id="wifi-modal">
+    <div class="modal-box">
+      <h2 id="w-title">Wi-Fi Multiplayer</h2>
+      <p id="w-status">Play on separate TVs, phones, or tablets using a 4-digit Room Code.</p>
+      <div id="w-join-box" style="display:none">
+        <div class="code-row">
+          <button class="code-dig f-item" id="wd-0" onclick="stepWDigit(0,1)">0</button>
+          <button class="code-dig f-item" id="wd-1" onclick="stepWDigit(1,1)">0</button>
+          <button class="code-dig f-item" id="wd-2" onclick="stepWDigit(2,1)">0</button>
+          <button class="code-dig f-item" id="wd-3" onclick="stepWDigit(3,1)">0</button>
+        </div>
+      </div>
+      <div class="modal-btns">
+        <button class="m-btn f-item" id="w-host" onclick="startWifiHost()">Host Room</button>
+        <button class="m-btn alt f-item" id="w-join-open" onclick="showJoinWifi()">Join Room</button>
+        <button class="m-btn f-item" id="w-start" style="display:none" onclick="launchWifiMatch()">Start Game</button>
+        <button class="m-btn f-item" id="w-connect" style="display:none" onclick="connectWifiGuest()">Connect</button>
+        <button class="m-btn alt f-item" id="w-close" onclick="closeWifiModal()">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pass Turn Modal (2-4 Human Players) -->
+  <div id="pass-modal">
+    <div class="modal-box">
+      <h2 id="pass-title">Player 1's Turn</h2>
+      <p id="pass-body">Pass the remote, then press OK to see your cards.</p>
+      <div class="modal-btns">
+        <button class="m-btn f-item" id="pass-ok" onclick="confirmPassTurn()">Show My Cards</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wild Color Modal -->
+  <div id="wild-modal">
+    <h3>Select Active Color</h3>
+    <div class="wild-grid">
+      <button class="wild-opt red f-item" id="w-red" onclick="pickWild('red')">RED</button>
+      <button class="wild-opt green f-item" id="w-green" onclick="pickWild('green')">GREEN</button>
+      <button class="wild-opt yellow f-item" id="w-yellow" onclick="pickWild('yellow')">GOLD</button>
+      <button class="wild-opt blue f-item" id="w-blue" onclick="pickWild('blue')">ICE BLUE</button>
+    </div>
+  </div>
+
+  <!-- Player Pods -->
+  <div class="pod bottom" id="pod-0">
+    <div class="nameplate">Santa Player</div>
+    <div class="pod-row">
+      <div class="avatar"><div class="uno-tag" id="uno-0">ONE!</div>
+        <svg viewBox="0 0 80 80"><rect width="80" height="80" rx="8" fill="#10254a"/><circle cx="40" cy="46" r="20" fill="#ffd9c4"/><path d="M22,48 Q40,72 58,48 Q50,62 40,62 Q30,62 22,48 Z" fill="#fff"/><circle cx="33" cy="42" r="3" fill="#111"/><circle cx="47" cy="42" r="3" fill="#111"/><path d="M20,34 L40,10 L60,34 Z" fill="#e51c24"/><rect x="18" y="31" width="44" height="8" rx="4" fill="#fff"/><circle cx="40" cy="10" r="5" fill="#fff"/></svg>
+      </div>
+      <div class="badge" id="cnt-0">7</div>
+    </div>
+  </div>
+
+  <div class="pod left" id="pod-1">
+    <div class="nameplate">Reindeer Bot</div>
+    <div class="pod-row">
+      <div class="avatar"><div class="uno-tag" id="uno-1">ONE!</div>
+        <svg viewBox="0 0 80 80"><rect width="80" height="80" rx="8" fill="#1a3b2a"/><path d="M24,26 L16,10 M20,18 L12,18 M56,26 L64,10 M60,18 L68,18" stroke="#ffd875" stroke-width="3.5" stroke-linecap="round"/><circle cx="40" cy="46" r="20" fill="#9c5a2b"/><circle cx="32" cy="40" r="3" fill="#111"/><circle cx="48" cy="40" r="3" fill="#111"/><circle cx="40" cy="50" r="6" fill="#ff2020" stroke="#ffb3b3" stroke-width="1.5"/><path d="M32,58 Q40,63 48,58" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </div>
+      <div class="badge" id="cnt-1">7</div>
+    </div>
+  </div>
+
+  <div class="pod top" id="pod-2">
+    <div class="nameplate">Snowy Luna</div>
+    <div class="pod-row">
+      <div class="avatar"><div class="uno-tag" id="uno-2">ONE!</div>
+        <svg viewBox="0 0 80 80"><rect width="80" height="80" rx="8" fill="#2a3556"/><circle cx="40" cy="54" r="17" fill="#f2f7ff"/><circle cx="40" cy="34" r="13" fill="#fff"/><circle cx="35" cy="32" r="2.5" fill="#111"/><circle cx="45" cy="32" r="2.5" fill="#111"/><polygon points="40,35 52,37 40,39" fill="#ff7b00"/><rect x="27" y="18" width="26" height="4" rx="2" fill="#222"/><rect x="31" y="8" width="18" height="11" rx="2" fill="#222"/></svg>
+      </div>
+      <div class="badge" id="cnt-2">7</div>
+    </div>
+  </div>
+
+  <div class="pod right" id="pod-3">
+    <div class="nameplate">Ginger Pudding</div>
+    <div class="pod-row">
+      <div class="avatar"><div class="uno-tag" id="uno-3">ONE!</div>
+        <svg viewBox="0 0 80 80"><rect width="80" height="80" rx="8" fill="#1d4433"/><circle cx="40" cy="36" r="15" fill="#b86b35"/><rect x="27" y="47" width="26" height="22" rx="8" fill="#b86b35"/><circle cx="35" cy="34" r="2.5" fill="#fff"/><circle cx="45" cy="34" r="2.5" fill="#fff"/><circle cx="40" cy="55" r="3" fill="#e51c24"/><circle cx="40" cy="63" r="3" fill="#1ea845"/></svg>
+      </div>
+      <div class="badge" id="cnt-3">7</div>
+    </div>
+  </div>
+
+  <div class="opp-hand left" id="hand-1"></div>
+  <div class="opp-hand top" id="hand-2"></div>
+  <div class="opp-hand right" id="hand-3"></div>
+
+  <div id="your-turn-badge">▶ YOUR TURN</div>
+  <div id="hand"></div>
+  <button class="f-item" id="jump-btn" onclick="pressJumpIn()">JUMP IN!</button>
+  <button class="f-item" id="uno-btn" onclick="pressUno()">ONE!</button>
+
+
+  <!-- Classic Color Cards Modes & House Rules Modal -->
+  <div id="rules-modal">
+    <div class="rules-box">
+      <h2>Color Cards Modes &amp; Classic House Rules</h2>
+      <p id="mode-desc">Standard Play: Classic 4-player Color Cards. Toggle any Classic house rules below!</p>
+      <div class="rules-sec-lbl">Mode &amp; Match Setup</div>
+      <div class="rules-grid">
+        <button class="r-btn f-item" id="r-mode" onclick="cycleUnoMode()"><span>Game Mode</span><b id="rv-mode">Standard</b></button>
+        <button class="r-btn f-item" id="r-goal" data-tip="Match Goal: Single Round ends after 1 win. 500 Points adds up opponents' leftover cards until someone hits 500." onclick="toggleCfg('scoreGoal')"><span>Match Goal</span><b id="rv-goal">Single Round</b></button>
+      </div>
+      <div class="rules-sec-lbl">House Rules</div>
+      <div class="rules-grid">
+        <button class="r-btn f-item" id="r-stack" data-tip="Stacking: ON lets you pass a +2 or +4 penalty forward with a matching Draw card. OFF makes you draw immediately." onclick="toggleCfg('stacking')"><span>Stacking (+2/+4)</span><b id="rv-stack">OFF</b></button>
+        <button class="r-btn f-item" id="r-70" data-tip="7-0 Rule: ON swaps hands on a 7 and rotates all hands on a 0. OFF treats 7 and 0 as normal numbers." onclick="toggleCfg('sevenZero')"><span>7-0 Swap &amp; Rotate</span><b id="rv-70">OFF</b></button>
+        <button class="r-btn f-item" id="r-jump" data-tip="Jump-In: ON shows a JUMP IN! button when you hold an exact color+number match during a bot's turn. OFF = turn order only." onclick="toggleCfg('jumpIn')"><span>Jump-In</span><b id="rv-jump">OFF</b></button>
+        <button class="r-btn f-item" id="r-force" data-tip="Force Play: ON automatically plays a playable card right when you draw it. OFF lets you choose to play or keep it." onclick="toggleCfg('forcePlay')"><span>Force Play</span><b id="rv-force">OFF</b></button>
+        <button class="r-btn f-item" id="r-nobluff" data-tip="No Bluffing: ON lets anyone play Wild +4 freely. OFF gives the next human a Challenge +4? prompt." onclick="toggleCfg('noBluffing')"><span>No Bluffing</span><b id="rv-nobluff">ON</b></button>
+        <button class="r-btn f-item" id="r-dtm" data-tip="Draw to Match: ON keeps drawing until you pull a playable card. OFF draws just 1 card." onclick="toggleCfg('drawToMatch')"><span>Draw to Match</span><b id="rv-dtm">OFF</b></button>
+        <button class="r-btn f-item" id="r-snf" data-tip="Skip n' Flip: ON lets a matching-color Skip or Reverse bounce a draw penalty! OFF disables deflecting draw cards." onclick="toggleCfg('skipNFlip')"><span>Skip n' Flip</span><b id="rv-snf">OFF</b></button>
+        <button class="r-btn f-item" id="r-dnp" data-tip="Draw & Play: ON lets you still play a card after taking a draw penalty. OFF ends your turn after drawing." onclick="toggleCfg('drawNPlay')"><span>Draw &amp; Play</span><b id="rv-dnp">OFF</b></button>
+      </div>
+      <div class="rules-sec-lbl">Accessibility</div>
+      <div class="rules-grid">
+        <button class="r-btn f-item" id="r-cb" data-tip="Colourblind Mode: ON adds color letters (R, G, B, Y or M, T, O, P) on every card. OFF hides the letters." style="grid-column:span 2;" onclick="toggleCfg('colorblind')"><span>Colourblind Mode (Color Letters on Cards)</span><b id="rv-cb">OFF</b></button>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <button class="m-btn f-item" id="r-apply" onclick="applyRulesAndStart()">Start With These Rules</button>
+        <button class="m-btn alt f-item" id="r-guide" onclick="openGuideModal()">Full Rules Guide</button>
+        <button class="m-btn alt f-item" id="r-close" onclick="closeRulesModal()">Back</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Full Color Cards Modes & House Rules Guide -->
+  <div id="guide-modal">
+    <div class="rules-box" style="width:min(94vw,820px);">
+      <h2>Color Cards Modes &amp; House Rules Guide</h2>
+      <div class="guide-list" id="guide-scroll">
+        <h3>Game Modes</h3>
+        <div><b>Standard Play:</b> Classic 4-player free-for-all Color Cards. First player to 0 cards wins.</div>
+        <div><b>2v2 Partner:</b> You &amp; Snowy Luna (across) team up vs Reindeer Bot &amp; Ginger Pudding. If either partner goes out, your team wins!</div>
+        <div><b>Color Cards Flip!:</b> Double-sided cards! Play a <b>FLIP</b> card to switch everyone between Light Side and Dark Side (<b>+5</b>, <b>Skip Everyone</b>, <b>Wild Draw Color</b>).</div>
+        <div><b>No Mercy:</b> Adds <b>+6</b>, <b>+10</b>, <b>Discard All</b>, <b>Skip Everyone</b>, and the <b>Mercy Rule</b> (25+ cards in hand knocks you out!).</div>
+        <div><b>Party Mania!:</b> Adds <b>Wild Drawn Together</b> (links two players so both draw) and <b>Wild Jackpot</b>.</div>
+        <h3>House Rules (ON / OFF)</h3>
+        <div><b>Match Goal:</b> <i>Single Round</i> = 1 win per match. <i>500 Points</i> = cumulative scoring across rounds until 500 pts.</div>
+        <div><b>Stacking (+2/+4):</b> <i>ON</i> = pass draw penalties forward with matching Draw cards (or equal/higher in No Mercy). <i>OFF</i> = draw immediately.</div>
+        <div><b>7-0 Swap &amp; Rotate:</b> <i>ON</i> = playing a 7 swaps hands with a chosen player; playing a 0 rotates all hands. <i>OFF</i> = normal number cards.</div>
+        <div><b>Jump-In:</b> <i>ON</i> = press <b>JUMP IN!</b> out of turn when you hold an exact color &amp; number match. <i>OFF</i> = play on your turn only.</div>
+        <div><b>Force Play:</b> <i>ON</i> = drawing a playable card plays it automatically. <i>OFF</i> = choose whether to play or keep it.</div>
+        <div><b>No Bluffing:</b> <i>ON</i> = play Wild +4 freely. <i>OFF</i> = next human can <b>Challenge +4?</b> (caught bluff = +4 to offender; wrong challenge = +6).</div>
+        <div><b>Draw to Match:</b> <i>ON</i> = keep drawing until you get a playable card. <i>OFF</i> = draw 1 card.</div>
+        <div><b>Skip n' Flip:</b> <i>ON</i> = matching-color Skip or Reverse bounces a draw penalty. <i>OFF</i> = cannot deflect draw cards.</div>
+        <div><b>Draw &amp; Play:</b> <i>ON</i> = you can still play a card after taking a draw penalty. <i>OFF</i> = drawing penalty ends your turn.</div>
+        <div><b>Colourblind Mode:</b> <i>ON</i> = shows color letters (R, G, B, Y / M, T, O, P) on every card. <i>OFF</i> = standard colors.</div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <button class="m-btn alt f-item" id="g-up" onclick="scrollGuide(-140)">Scroll Up</button>
+        <button class="m-btn alt f-item" id="g-down" onclick="scrollGuide(140)">Scroll Down</button>
+        <button class="m-btn f-item" id="g-close" onclick="closeGuideModal()">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7-0 / Drawn Together Target Picker -->
+  <div id="swap-modal">
+    <div class="modal-box">
+      <h2 id="swap-title">Swap Hands With...</h2>
+      <p id="swap-body">Choose a player:</p>
+      <div class="modal-btns" id="swap-btns"></div>
+    </div>
+  </div>
+
+  <!-- Wild +4 Challenge Modal -->
+  <div id="challenge-modal">
+    <div class="modal-box">
+      <h2 id="chal-title">Challenge Wild +4?</h2>
+      <p id="chal-body">Did they already have a card matching the active color?</p>
+      <div class="modal-btns">
+        <button class="m-btn f-item" id="chal-yes" onclick="resolveChallenge(true)">Challenge! (+4 or +6)</button>
+        <button class="m-btn alt f-item" id="chal-no" onclick="resolveChallenge(false)">Accept (+4)</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="win-modal">
+    <canvas id="win-fx-canvas"></canvas>
+    <div class="win-card">
+      <div class="win-art" aria-hidden="true">
+        <svg viewBox="0 0 100 100" width="96" height="96">
+          <polygon points="50,4 58,20 75,20 61,30 66,46 50,36 34,46 39,30 25,20 42,20" fill="#ffe124" stroke="#fff4a3" stroke-width="2"/>
+          <polygon points="50,24 74,54 62,54 80,76 20,76 38,54 26,54" fill="#1ea845" stroke="#9be7b0" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="43" y="76" width="14" height="14" rx="3" fill="#8d4f24" stroke="#ffd54f" stroke-width="1.5"/>
+          <circle cx="44" cy="46" r="4.5" fill="#ff3b5c"/>
+          <circle cx="58" cy="58" r="4.5" fill="#ffe124"/>
+          <circle cx="38" cy="66" r="4.5" fill="#5cc8ff"/>
+          <circle cx="62" cy="69" r="4.5" fill="#ff3b5c"/>
+        </svg>
+      </div>
+      <div class="win-kicker" id="win-kicker">&#9733; MERRY CHRISTMAS &#9733;</div>
+      <h2 id="win-title">YOU WON!</h2>
+      <p id="win-sub">You won Christmas Color Cards!</p>
+      <div class="win-btns">
+        <button class="win-btn primary f-item" id="win-again" onclick="playAgainFromWin()">Play Again</button>
+        <button class="win-btn f-item" id="win-menu" onclick="closeWinModal();openMenu();">Game Menu</button>
+        <button class="win-btn f-item" id="win-arcade" onclick="window.location.href='index.html'">Back to Arcade</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal">
+    <div class="modal-box">
+      <div class="uno-lights" aria-hidden="true">
+        <span class="uno-bulb r"></span><span class="uno-bulb g"></span><span class="uno-bulb y"></span><span class="uno-bulb b"></span>
+        <span class="uno-bulb r"></span><span class="uno-bulb g"></span><span class="uno-bulb y"></span><span class="uno-bulb b"></span>
+        <span class="uno-bulb r"></span><span class="uno-bulb g"></span><span class="uno-bulb y"></span><span class="uno-bulb b"></span>
+      </div>
+      <h2 id="m-title">🎄 Christmas Color Cards 🎄</h2>
+      <p id="m-body">❄️ D-Pad moves between cards, Draw Card, ONE!, and Menu. Press OK to select. ❄️</p>
+      <div class="modal-btns">
+        <div class="m-sec">
+          <div class="m-sec-lbl">🎁 Match</div>
+          <div class="m-grid-2">
+            <button class="m-btn f-item" id="m-new" onclick="startNewGame()">New Game</button>
+            <button class="m-btn alt f-item" id="m-resume" onclick="closeModal()">Resume Game</button>
+          </div>
+        </div>
+        <div class="m-sec">
+          <div class="m-sec-lbl">⛄ Players &amp; Rules</div>
+          <div class="m-grid-2">
+            <button class="m-btn alt f-item" id="m-players" onclick="cyclePlayers()">Players: 1</button>
+            <button class="m-btn alt f-item" id="m-profiles" onclick="openUnoProfiles()">Players &amp; Photos</button>
+            <button class="m-btn alt f-item" id="m-rules" onclick="openRulesModal()">Modes &amp; House Rules</button>
+            <button class="m-btn alt f-item" id="m-guide" onclick="openGuideModal()">Rules Guide</button>
+            <button class="m-btn alt f-item" id="m-wifi" onclick="openWifiModal()">P2P Multiplayer</button>
+            <button class="m-btn alt f-item" id="m-hints" onclick="toggleHints()">Hints: Off</button>
+          </div>
+        </div>
+        <div class="m-sec">
+          <div class="m-sec-lbl">🔔 Audio</div>
+          <div class="m-audio-row">
+            <button class="m-btn alt f-item" id="m-vol-dn" onclick="changeMusicVol(-0.2)">Vol -</button>
+            <button class="m-btn alt f-item" id="m-music" onclick="toggleMusic()">Music: 80%</button>
+            <button class="m-btn alt f-item" id="m-vol-up" onclick="changeMusicVol(0.2)">Vol +</button>
+          </div>
+          <div class="m-grid-2">
+            <button class="m-btn alt f-item" id="m-next-song" onclick="nextMusicSong()">Next Song (1/38)</button>
+            <button class="m-btn alt f-item" id="m-sound" onclick="toggleSound()">Sound: On</button>
+          </div>
+        </div>
+        <button class="m-btn alt f-item" id="m-trivia" onclick="window.location.href='index.html'">Back to Arcade</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+// TV vs Phone detection (lowers visual quality on TV WebView for smooth D-pad & card play)
+(function initTvMode() {
+  function detectTV() {
+    var ua = navigator.userAgent || '';
+    if (/TV|AFT|BRAVIA|SHIELD|MIBOX|GoogleTV|Android TV|SmartTV|Tizen|Web0S|Leanback/i.test(ua)) return true;
+    var touch = (navigator.maxTouchPoints || 0) > 0;
+    if (!touch && window.innerWidth >= 960) return true;
+    return false;
+  }
+  window.__IS_TV = detectTV();
+  function syncTvClass() {
+    if (document.body) document.body.classList.toggle('tv-mode', !!window.__IS_TV);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncTvClass);
+  } else {
+    syncTvClass();
+  }
+  window.addEventListener('keydown', function (e) {
+    var k = e.key || '';
+    var kc = e.keyCode || 0;
+    if (k.indexOf('Arrow') === 0 || k === 'Enter' || kc === 19 || kc === 20 || kc === 21 || kc === 22 || kc === 23) {
+      if (!window.__IS_TV) {
+        window.__IS_TV = true;
+        syncTvClass();
+      }
+    }
+  }, true);
+  window.addEventListener('touchstart', function () {
+    if ((navigator.maxTouchPoints || 0) > 0 && window.__IS_TV) {
+      window.__IS_TV = false;
+      syncTvClass();
+    }
+  }, { passive: true, capture: true });
+})();
+
+// Themes
+const THEMES = [
+  { cls: '', label: 'Theme: Christmas' },
+  { cls: 'theme-ice', label: 'Theme: North Pole Ice' },
+  { cls: 'theme-cyber', label: 'Theme: Cyber Neon' },
+  { cls: 'theme-gold', label: 'Theme: Holiday Gold' }
+];
+let themeIdx = Math.max(0, Math.min(THEMES.length - 1, parseInt(localStorage.getItem('uno_theme') || '0', 10) || 0));
+function applyUnoTheme() {
+  document.body.className = THEMES[themeIdx].cls;
+  document.getElementById('btn-theme').textContent = THEMES[themeIdx].label;
+}
+function cycleTheme() {
+  themeIdx = (themeIdx + 1) % THEMES.length;
+  localStorage.setItem('uno_theme', String(themeIdx));
+  applyUnoTheme();
+  beep(680, 0.08);
+}
+
+// Audio
+let actx = null;
+let soundOn = localStorage.getItem('uno_sound') !== '0';
+function updateSoundBtn() {
+  const b = document.getElementById('m-sound');
+  if (b) b.textContent = 'Sound: ' + (soundOn ? 'On' : 'Off');
+}
+let hintsOn = localStorage.getItem('uno_hints') === '1';
+function updateHintsBtn() {
+  const b = document.getElementById('m-hints');
+  if (b) b.textContent = 'Hints: ' + (hintsOn ? 'On' : 'Off');
+}
+function toggleHints() {
+  hintsOn = !hintsOn;
+  localStorage.setItem('uno_hints', hintsOn ? '1' : '0');
+  updateHintsBtn();
+  beep(680, 0.08);
+  renderAll();
+}
+function beep(freq, dur, vol = 0.07) {
+  if (!soundOn) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = 'triangle';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + dur + 0.02);
+  } catch (e) {}
+}
+
+// Christmas Background Music (38 Individual Classic Christmas Fireplace Tracks via XmasMusic)
+function updateMusicBtn() {
+  if (window.XmasMusic) XmasMusic.updateUI();
+}
+function changeMusicVol(delta) {
+  if (window.XmasMusic) XmasMusic.changeVol(delta);
+}
+function toggleMusic() {
+  if (window.XmasMusic) XmasMusic.toggle();
+}
+function nextMusicSong() {
+  if (window.XmasMusic) XmasMusic.next(true);
+}
+function ensureMusicStarted() {
+  if (window.XmasMusic) XmasMusic.ensureStarted();
+}
+if (window.XmasMusic) {
+  XmasMusic.bindUI({ musicBtnId: 'btn-music', songBtnId: 'btn-next-song', songPrefix: 'Next (' });
+  XmasMusic.bindUI({ musicBtnId: 'm-music', songBtnId: 'm-next-song', songPrefix: 'Next Song (' });
+}
+function toggleSound() {
+  soundOn = !soundOn;
+  localStorage.setItem('uno_sound', soundOn ? '1' : '0');
+  updateSoundBtn();
+
+  if (soundOn) beep(680, 0.08);
+}
+
+// Classic Color Cards Modes & House Rules Config
+const UNO_MODES = [
+  { id: 'standard', label: 'Standard Play', desc: 'Classic 4-player Color Cards. Toggle any Classic house rules below!' },
+  { id: '2v2',      label: '2v2 Partner',   desc: '2v2 Partner Mode: You & Snowy Luna vs Reindeer Bot & Ginger Pudding!' },
+  { id: 'flip',     label: 'Color Cards Flip!',     desc: 'Double-sided cards! Flip between Light Side and Dark Side (+5, Skip Everyone, Wild Draw Color)!' },
+  { id: 'nomercy',  label: 'No Mercy',      desc: 'Mercy Rule (25+ cards = out!), +6, +10, Discard All, Skip Everyone, Stacking & 7-0!' },
+  { id: 'party',    label: 'Party Mania!',  desc: 'Speedplay chaos with Wild Drawn Together & Wild Jackpot cards!' }
+];
+let unoCfg = {
+  mode: 'standard',
+  stacking: false,
+  sevenZero: false,
+  jumpIn: false,
+  forcePlay: false,
+  noBluffing: true,
+  drawToMatch: false,
+  skipNFlip: false,
+  drawNPlay: false,
+  colorblind: false,
+  scoreGoal: false
+};
+try {
+  const sv = JSON.parse(localStorage.getItem('uno_steam_cfg') || 'null');
+  if (sv) Object.assign(unoCfg, sv);
+} catch (e) {}
+function saveUnoCfg() { try { localStorage.setItem('uno_steam_cfg', JSON.stringify(unoCfg)); } catch (e) {} }
+
+function refreshRulesUI() {
+  const m = UNO_MODES.find(x => x.id === unoCfg.mode) || UNO_MODES[0];
+  const el = id => document.getElementById(id);
+  if (!el('rv-mode')) return;
+  el('rv-mode').textContent = m.label;
+  el('mode-desc').textContent = m.desc;
+  el('rv-goal').textContent = unoCfg.scoreGoal ? '500 Points' : 'Single Round';
+  const map = [
+    ['r-goal', 'rv-goal', unoCfg.scoreGoal, unoCfg.scoreGoal ? '500 Pts' : '1 Round'],
+    ['r-stack', 'rv-stack', unoCfg.stacking],
+    ['r-70', 'rv-70', unoCfg.sevenZero],
+    ['r-jump', 'rv-jump', unoCfg.jumpIn],
+    ['r-force', 'rv-force', unoCfg.forcePlay],
+    ['r-nobluff', 'rv-nobluff', unoCfg.noBluffing],
+    ['r-dtm', 'rv-dtm', unoCfg.drawToMatch],
+    ['r-snf', 'rv-snf', unoCfg.skipNFlip],
+    ['r-dnp', 'rv-dnp', unoCfg.drawNPlay],
+    ['r-cb', 'rv-cb', unoCfg.colorblind]
+  ];
+  map.forEach(([bid, vid, val, custom]) => {
+    el(vid).textContent = custom || (val ? 'ON' : 'OFF');
+    el(bid).classList.toggle('on', !!val);
+  });
+}
+function cycleUnoMode() {
+  const i = UNO_MODES.findIndex(x => x.id === unoCfg.mode);
+  unoCfg.mode = UNO_MODES[(i + 1) % UNO_MODES.length].id;
+  if (unoCfg.mode === 'nomercy') { unoCfg.stacking = true; unoCfg.sevenZero = true; }
+  saveUnoCfg(); refreshRulesUI(); beep(620, 0.06);
+}
+function toggleCfg(k) {
+  unoCfg[k] = !unoCfg[k];
+  saveUnoCfg(); refreshRulesUI(); beep(620, 0.06);
+  if (k === 'colorblind') renderAll();
+}
+function openGuideModal() {
+  document.getElementById('modal').classList.remove('show');
+  document.getElementById('rules-modal').classList.remove('show');
+  document.getElementById('guide-modal').classList.add('show');
+  const gs = document.getElementById('guide-scroll');
+  if (gs) gs.scrollTop = 0;
+  setFocus(document.getElementById('g-down'));
+}
+function closeGuideModal() {
+  document.getElementById('guide-modal').classList.remove('show');
+  focusBestDefault();
+}
+function scrollGuide(dy) {
+  const gs = document.getElementById('guide-scroll');
+  if (gs) gs.scrollTop += dy;
+  beep(520, 0.05);
+}
+function openRulesModal() {
+  document.getElementById('modal').classList.remove('show');
+  refreshRulesUI();
+  document.getElementById('rules-modal').classList.add('show');
+  setFocus(document.getElementById('r-mode'));
+}
+function closeRulesModal() {
+  document.getElementById('rules-modal').classList.remove('show');
+  focusBestDefault();
+}
+function applyRulesAndStart() {
+  document.getElementById('rules-modal').classList.remove('show');
+  scores = [0, 0, 0, 0];
+  startNewGame();
+}
+
+// Game State
+const LIGHT_COLORS = ['red', 'green', 'yellow', 'blue'];
+const DARK_COLORS  = ['magenta', 'teal', 'orange', 'purple'];
+const COL_HEX = {
+  red: '#ff333b', green: '#2be05d', yellow: '#ffe738', blue: '#24a4ff',
+  magenta: '#e91e63', teal: '#00bfa5', orange: '#ff6d00', purple: '#8e24aa'
+};
+const COL_LABEL = {
+  red: 'RED', green: 'GREEN', yellow: 'GOLD', blue: 'ICE BLUE',
+  magenta: 'MAGENTA', teal: 'TEAL', orange: 'ORANGE', purple: 'PURPLE'
+};
+let COLORS = LIGHT_COLORS;
+let humanCount = Math.max(1, Math.min(4, parseInt(localStorage.getItem('uno_humans') || '1', 10) || 1));
+let NAMES = ['Santa Player', 'Reindeer Bot', 'Snowy Luna', 'Ginger Pudding'];
+let remoteUnoProfiles = null;
+const DEFAULT_POD_SVGS = [0, 1, 2, 3].map(i => {
+  const sv = document.querySelector('#pod-' + i + ' .avatar svg');
+  return sv ? sv.outerHTML : '';
+});
+function applyPodAvatars(profArr) {
+  const list = profArr || (window.XmasProfiles ? window.XmasProfiles.getAll() : []);
+  for (let i = 0; i < 4; i++) {
+    const av = document.querySelector('#pod-' + i + ' .avatar');
+    if (!av) continue;
+    const tag = document.getElementById('uno-' + i);
+    const tagHtml = tag ? tag.outerHTML : ('<div class="uno-tag" id="uno-' + i + '">ONE!</div>');
+    const customHtml = (window.XmasProfiles && list[i]) ? window.XmasProfiles.renderAvatarHTML(list[i], 54) : '';
+    av.innerHTML = tagHtml + (customHtml || DEFAULT_POD_SVGS[i] || '');
+  }
+}
+function openUnoProfiles() {
+  if (!window.XmasProfiles) return;
+  document.getElementById('modal').classList.remove('show');
+  window.XmasProfiles.openModal(() => {
+    syncNames();
+    renderAll();
+    if (wifiMode === 'host' && typeof broadcastUnoState === 'function') broadcastUnoState();
+    openMenu();
+  }, document.getElementById('m-profiles'));
+}
+function syncNames() {
+  const defaults = humanCount === 1
+    ? ['Santa Player', 'Reindeer Bot', 'Snowy Luna', 'Ginger Pudding']
+    : [0, 1, 2, 3].map(i => i < humanCount ? ('Player ' + (i + 1)) : ['', 'Reindeer Bot', 'Snowy Luna', 'Ginger Pudding'][i]);
+  NAMES = defaults.map((d, i) => window.XmasProfiles ? window.XmasProfiles.getName(i, d) : d);
+  for (let i = 0; i < 4; i++) {
+    const np = document.querySelector('#pod-' + i + ' .nameplate');
+    if (np) {
+      let badge = '';
+      if (unoCfg.mode === '2v2') badge = (i % 2 === 0) ? '<span class="team-tag">TEAM A</span>' : '<span class="team-tag t1">TEAM B</span>';
+      np.innerHTML = NAMES[i] + badge;
+    }
+  }
+  applyPodAvatars(remoteUnoProfiles);
+}
+function updatePlayersBtn() {
+  const b = document.getElementById('m-players');
+  if (b) b.textContent = 'Players: ' + humanCount + (humanCount === 1 ? ' (vs 3 Bots)' : humanCount === 4 ? ' (All Human)' : ' (+ ' + (4 - humanCount) + ' Bot' + (4 - humanCount > 1 ? 's' : '') + ')');
+}
+function cyclePlayers() {
+  humanCount = (humanCount % 4) + 1;
+  localStorage.setItem('uno_humans', String(humanCount));
+  updatePlayersBtn();
+  beep(680, 0.08);
+}
+
+let deck = [], discard = [], hands = [[], [], [], []];
+let turn = 0, dir = 1, activeColor = 'red', flipDark = false;
+let gameOver = false, waitingWild = false, waitingPass = false, waitingModal = false, wildPlayer = 0, activeHuman = 0;
+let unoCalled = [false, false, false, false];
+let eliminated = [false, false, false, false];
+let scores = [0, 0, 0, 0];
+let pendingDraw = 0, lastDrawCard = null, drewThisTurn = false;
+let drawnTogetherLink = null; // [pA, pB] for Party Mania!
+let lastBluffData = null; // { offender, victim, prevColor, hadMatch }
+let aiTimer = null;
+let turnTimer = null;
+let animTimer = null;
+let animating = false;
+let bannerT = null;
+function showActionBanner(msg, dur = 950) {
+  const b = document.getElementById('action-banner');
+  if (!b) return;
+  b.textContent = msg;
+  b.classList.add('show');
+  clearTimeout(bannerT);
+  bannerT = setTimeout(() => b.classList.remove('show'), dur);
+}
+function centerOf(el) {
+  if (!el || !el.getBoundingClientRect) return { x: window.innerWidth / 2, y: window.innerHeight / 2, w: 80, h: 116 };
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width || 80, h: r.height || 116 };
+}
+function animateCardFlight(fromEl, toEl, card, faceDown, durationMs, done) {
+  if (typeof document === 'undefined' || !document.body || !fromEl || !toEl) {
+    animTimer = setTimeout(() => { if (done) done(); }, Math.min(durationMs, 60));
+    return;
+  }
+  const f = centerOf(fromEl);
+  const t = centerOf(toEl);
+  const flyer = faceDown ? document.createElement('div') : renderCard(card, false, false, -1);
+  flyer.className = faceDown ? 'flying-card flying-back' : 'card flying-card';
+  const cw = faceDown ? 82 : 90;
+  const ch = faceDown ? 118 : 130;
+  flyer.style.width = cw + 'px';
+  flyer.style.height = ch + 'px';
+  flyer.style.left = (f.x - cw / 2) + 'px';
+  flyer.style.top = (f.y - ch / 2) + 'px';
+  flyer.style.transform = 'translate3d(0, 0, 0) scale(0.92) rotate(-8deg)';
+  flyer.style.opacity = '1';
+  document.body.appendChild(flyer);
+  const dx = t.x - f.x;
+  const dy = t.y - f.y;
+  const rot = (Math.random() * 12 - 6).toFixed(1);
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      flyer.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.06) rotate(${rot}deg)`;
+    });
+  });
+  setTimeout(() => {
+    if (flyer.parentNode) flyer.parentNode.removeChild(flyer);
+    const da = document.getElementById('discard-area');
+    if (da && !faceDown) {
+      da.classList.remove('pop');
+      void da.offsetWidth;
+      da.classList.add('pop');
+    }
+    if (done) done();
+  }, durationMs);
+}
+let switchSeq = 0;
+let lastSeenSwitchSeq = 0;
+let lastSwitchEvent = null;
+function seatAnchorEl(seat) {
+  if (seat === activeHuman) return document.getElementById('hand') || document.getElementById('pod-' + seat);
+  return document.getElementById('hand-' + seat) || document.getElementById('pod-' + seat);
+}
+function flashPods(seats) {
+  seats.forEach(idx => {
+    const pod = document.getElementById('pod-' + idx);
+    if (!pod) return;
+    pod.classList.remove('swap-flash');
+    void pod.offsetWidth;
+    pod.classList.add('swap-flash');
+    setTimeout(() => pod.classList.remove('swap-flash'), 900);
+  });
+}
+function pulseHandSwapIn() {
+  const h = document.getElementById('hand');
+  if (!h) return;
+  h.classList.remove('hand-swap-in');
+  void h.offsetWidth;
+  h.classList.add('hand-swap-in');
+  setTimeout(() => h.classList.remove('hand-swap-in'), 520);
+}
+function setSeatHandsVisible(seats, visible) {
+  seats.forEach(seat => {
+    const el = seat === activeHuman ? document.getElementById('hand') : document.getElementById('hand-' + seat);
+    if (el) {
+      el.style.transition = 'opacity 0.18s ease, transform 0.22s ease';
+      el.style.opacity = visible ? '1' : '0';
+    }
+  });
+}
+function launchSwapPack(fromEl, toEl, badgeTxt, arcSign, durationMs, curveMode) {
+  if (typeof document === 'undefined' || !document.body || !fromEl || !toEl) return;
+  const f = centerOf(fromEl);
+  const t = centerOf(toEl);
+  const pack = document.createElement('div');
+  pack.className = 'swap-pack';
+  let fanHtml = '';
+  for (let fi = -2; fi <= 2; fi++) {
+    fanHtml += '<div class="swap-pack-card" style="transform:translate(' + (fi * 11) + 'px,' + (Math.abs(fi) * 2) + 'px) rotate(' + (fi * 7) + 'deg);"></div>';
+  }
+  pack.innerHTML = fanHtml + '<div class="swap-pack-badge">' + badgeTxt + '</div>';
+  pack.style.left = (f.x - 39) + 'px';
+  pack.style.top = (f.y - 56) + 'px';
+  document.body.appendChild(pack);
+
+  const dx = t.x - f.x;
+  const dy = t.y - f.y;
+  const len = Math.hypot(dx, dy) || 1;
+  // Normal vector for curved arc around/across table
+  const nx = -dy / len;
+  const ny = dx / len;
+  const bulge = (curveMode === 'orbit' ? Math.min(130, len * 0.34) : Math.min(110, len * 0.28)) * (arcSign || 1);
+  const cx = dx * 0.5 + nx * bulge;
+  const cy = dy * 0.5 + ny * bulge;
+
+  if (pack.animate) {
+    const frames = [];
+    const steps = 16;
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; // easeInOutQuad
+      const omt = 1 - e;
+      const px = 2 * omt * e * cx + e * e * dx;
+      const py = 2 * omt * e * cy + e * e * dy;
+      const sc = 0.88 + Math.sin(e * Math.PI) * 0.28;
+      const rot = (arcSign || 1) * (-12 + e * 28);
+      const op = u < 0.08 ? (u / 0.08) : (u > 0.9 ? ((1 - u) / 0.1) : 1);
+      frames.push({
+        transform: `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) scale(${sc.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`,
+        opacity: Math.max(0.15, Math.min(1, op))
+      });
+    }
+    pack.animate(frames, { duration: durationMs, easing: 'linear', fill: 'forwards' });
+  } else {
+    pack.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.08)`;
+  }
+  setTimeout(() => {
+    if (pack.parentNode) pack.parentNode.removeChild(pack);
+  }, durationMs + 30);
+}
+function animateHandSwap(p1, p2, labelText, done, skipRecord) {
+  showCenterEmblem('7', activeColor);
+  if (!skipRecord) {
+    switchSeq++;
+    lastSwitchEvent = { seq: switchSeq, kind: 'swap', a: p1, b: p2, text: labelText || ('⇄ SWAP! ' + NAMES[p1] + ' ⇄ ' + NAMES[p2]) };
+  }
+  showActionBanner(labelText || ('⇄ SWAP! ' + NAMES[p1] + ' ⇄ ' + NAMES[p2]), 1350);
+  flashPods([p1, p2]);
+  setSeatHandsVisible([p1, p2], false);
+  launchSwapPack(seatAnchorEl(p1), seatAnchorEl(p2), '⇄', 1, 860, 'swap');
+  launchSwapPack(seatAnchorEl(p2), seatAnchorEl(p1), '⇄', -1, 860, 'swap');
+  clearTimeout(animTimer);
+  animTimer = setTimeout(() => {
+    setSeatHandsVisible([p1, p2], true);
+    if (activeHuman === p1 || activeHuman === p2) pulseHandSwapIn();
+    if (done) done();
+  }, 880);
+}
+function animateHandRotate(aliveSeats, dirVal, labelText, done, skipRecord) {
+  showCenterEmblem('0', activeColor);
+  const sym = dirVal === 1 ? '↻' : '↺';
+  if (!skipRecord) {
+    switchSeq++;
+    lastSwitchEvent = { seq: switchSeq, kind: 'rotate', alive: aliveSeats.slice(), dir: dirVal, text: labelText || (sym + ' ROTATE HANDS!') };
+  }
+  showActionBanner(labelText || (sym + ' ROTATE HANDS!'), 1350);
+  flashPods(aliveSeats);
+  setSeatHandsVisible(aliveSeats, false);
+  aliveSeats.forEach((seat, idx) => {
+    const srcIdx = dirVal === 1 ? (idx - 1 + aliveSeats.length) % aliveSeats.length : (idx + 1) % aliveSeats.length;
+    const fromSeat = aliveSeats[srcIdx];
+    launchSwapPack(seatAnchorEl(fromSeat), seatAnchorEl(seat), sym, dirVal, 900, 'orbit');
+  });
+  clearTimeout(animTimer);
+  animTimer = setTimeout(() => {
+    setSeatHandsVisible(aliveSeats, true);
+    if (aliveSeats.includes(activeHuman)) pulseHandSwapIn();
+    if (done) done();
+  }, 920);
+}
+function animateDeckFlip(isDark, labelText, skipRecord) {
+  if (!skipRecord) {
+    switchSeq++;
+    lastSwitchEvent = { seq: switchSeq, kind: 'flip', dark: !!isDark, text: labelText || (isDark ? '🌙 DARK SIDE!' : '☀️ LIGHT SIDE!') };
+  }
+  showActionBanner(labelText || (isDark ? '🌙 DARK SIDE!' : '☀️ LIGHT SIDE!'), 1300);
+  const targets = [document.getElementById('discard-area'), document.getElementById('draw-btn')];
+  targets.forEach(el => {
+    if (!el) return;
+    el.classList.remove('card-flip-3d');
+    void el.offsetWidth;
+    el.classList.add('card-flip-3d');
+    setTimeout(() => el.classList.remove('card-flip-3d'), 660);
+  });
+  document.querySelectorAll('#hand .hand-card').forEach((el, idx) => {
+    setTimeout(() => {
+      el.classList.remove('card-flip-3d');
+      void el.offsetWidth;
+      el.classList.add('card-flip-3d');
+      setTimeout(() => el.classList.remove('card-flip-3d'), 640);
+    }, Math.min(idx * 30, 240));
+  });
+}
+function showPodEffect(seat, text, bgHex, shake) {
+  const pod = document.getElementById('pod-' + seat);
+  if (!pod || typeof document === 'undefined') return;
+  const r = pod.getBoundingClientRect();
+  const b = document.createElement('div');
+  b.className = 'pod-fx-badge';
+  b.textContent = text;
+  b.style.background = bgHex || '#e53935';
+  b.style.left = (r.left + r.width / 2) + 'px';
+  b.style.top = (r.top + r.height * 0.35) + 'px';
+  document.body.appendChild(b);
+  setTimeout(() => { if (b.parentNode) b.parentNode.removeChild(b); }, 920);
+  if (shake) {
+    pod.classList.remove('skip-shake');
+    void pod.offsetWidth;
+    pod.classList.add('skip-shake');
+    setTimeout(() => pod.classList.remove('skip-shake'), 500);
+  }
+}
+function showDiscardBurst(colorName) {
+  const el = document.createElement('div');
+  el.className = 'discard-burst';
+  el.style.borderColor = (COL_HEX && COL_HEX[colorName]) ? COL_HEX[colorName] : '#ffe76b';
+  document.body.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 500);
+}
+function showCenterEmblem(txt, colorName) {
+  const el = document.createElement('div');
+  el.className = 'center-emblem-fx';
+  el.textContent = txt;
+  el.style.color = (COL_HEX && COL_HEX[colorName]) ? COL_HEX[colorName] : '#38bdf8';
+  document.body.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 950);
+}
+function updateStackPillar() {
+  const pil = document.getElementById('stack-pillar');
+  const num = document.getElementById('stack-num');
+  if (!pil || !num) return;
+  if (pendingDraw > 0 && !gameOver) {
+    const newTxt = '+' + pendingDraw;
+    if (num.textContent !== newTxt) {
+      num.textContent = newTxt;
+      num.style.animation = 'none';
+      void num.offsetWidth;
+      num.style.animation = '';
+    }
+    pil.classList.add('show');
+  } else {
+    pil.classList.remove('show');
+  }
+}
+function showReverseEffect() {
+  const el = document.createElement('div');
+  el.className = 'reverse-spin-fx';
+  el.textContent = '⇄';
+  document.body.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 720);
+}
+function showUnoShout(seat) {
+  const el = document.createElement('div');
+  el.className = 'uno-shout-fx';
+  el.textContent = 'ONE!';
+  document.body.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 1080);
+  if (seat !== undefined) showPodEffect(seat, 'ONE!', '#d32f2f', false);
+}
+function animateMultiDraw(fromEl, toEl, count, done) {
+  const n = Math.max(1, Math.min(count || 1, 8));
+  const gap = 55;
+  const dur = 360;
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      animateCardFlight(fromEl, toEl, null, true, dur, i === n - 1 ? done : null);
+    }, i * gap);
+  }
+}
+function animateDealIn() {
+  const fromEl = document.getElementById('draw-btn');
+  if (!fromEl) return;
+  [0, 1, 2, 3].forEach((seat, idx) => {
+    setTimeout(() => {
+      animateCardFlight(fromEl, seatAnchorEl(seat), null, true, 300, null);
+    }, idx * 75);
+  });
+}
+function scheduleNextTurn(skip = false, delayMs = 620) {
+  clearTimeout(turnTimer);
+  turnTimer = setTimeout(() => nextTurn(skip), delayMs);
+}
+let wifiMode = 'off', wifiSeat = 0;
+let toastT = null;
+function toast(msg) { const t = document.getElementById('toast'); if (!t) return; t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+
+function makeCard(color, value, dark) {
+  return { color, value, dark: dark || null };
+}
+function sortHand(h) {
+  if (!Array.isArray(h)) return h;
+  const colOrder = {
+    wild: 0,
+    red: 1, green: 2, yellow: 3, blue: 4,
+    magenta: 5, teal: 6, orange: 7, purple: 8
+  };
+  const valOrder = {
+    wild: 0, '+4': 1, '+6': 2, '+10': 3, wdc: 4, together: 5, jackpot: 6,
+    '0': 10, '1': 11, '2': 12, '3': 13, '4': 14, '5': 15, '6': 16, '7': 17, '8': 18, '9': 19,
+    skip: 20, rev: 21, '+1': 22, '+2': 23, '+5': 24, flip: 25, discAll: 26, skipAll: 27
+  };
+  h.sort((a, b) => {
+    const ca = colOrder[a.color] ?? 99;
+    const cb = colOrder[b.color] ?? 99;
+    if (ca !== cb) return ca - cb;
+    const va = valOrder[a.value] ?? 99;
+    const vb = valOrder[b.value] ?? 99;
+    if (va !== vb) return va - vb;
+    return String(a.value).localeCompare(String(b.value));
+  });
+  return h;
+}
+function sortHumanHands() {
+  for (let i = 0; i < humanCount; i++) sortHand(hands[i]);
+}
+
+
+function makeDeck() {
+  const d = [];
+  const isFlip = unoCfg.mode === 'flip';
+  const isMercy = unoCfg.mode === 'nomercy';
+  const isParty = unoCfg.mode === 'party';
+  const darkPool = [];
+  if (isFlip) {
+    for (const dc of DARK_COLORS) {
+      for (let n = 1; n <= 9; n++) { darkPool.push({ color: dc, value: String(n) }); darkPool.push({ color: dc, value: String(n) }); }
+      for (const sp of ['skipAll', 'rev', '+5', 'flip']) { darkPool.push({ color: dc, value: sp }); darkPool.push({ color: dc, value: sp }); }
+    }
+    for (let i = 0; i < 4; i++) { darkPool.push({ color: 'wild', value: 'wild' }); darkPool.push({ color: 'wild', value: 'wdc' }); }
+    for (let i = darkPool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [darkPool[i], darkPool[j]] = [darkPool[j], darkPool[i]]; }
+  }
+  let di = 0;
+  const nextDark = () => isFlip ? darkPool[di++ % darkPool.length] : null;
+
+  for (const c of LIGHT_COLORS) {
+    d.push(makeCard(c, '0', nextDark()));
+    for (let n = 1; n <= 9; n++) {
+      d.push(makeCard(c, String(n), nextDark()));
+      d.push(makeCard(c, String(n), nextDark()));
+    }
+    const specials = isFlip ? ['skip', 'rev', '+1', 'flip'] : (isMercy ? ['skip', 'rev', '+2', 'discAll', 'skipAll'] : ['skip', 'rev', '+2']);
+    for (const sp of specials) {
+      d.push(makeCard(c, sp, nextDark()));
+      d.push(makeCard(c, sp, nextDark()));
+    }
+  }
+  for (let i = 0; i < 4; i++) {
+    d.push(makeCard('wild', 'wild', nextDark()));
+    if (isMercy) {
+      d.push(makeCard('wild', '+6', nextDark()));
+      if (i < 2) d.push(makeCard('wild', '+10', nextDark()));
+      else d.push(makeCard('wild', '+4', nextDark()));
+    } else if (isParty) {
+      d.push(makeCard('wild', '+4', nextDark()));
+      d.push(makeCard('wild', 'together', nextDark()));
+      if (i < 2) d.push(makeCard('wild', 'jackpot', nextDark()));
+    } else if (isFlip) {
+      d.push(makeCard('wild', '+2', nextDark()));
+    } else {
+      d.push(makeCard('wild', '+4', nextDark()));
+    }
+  }
+  for (let i = d.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [d[i], d[j]] = [d[j], d[i]];
+  }
+  return d;
+}
+
+function drawN(n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    if (deck.length === 0) {
+      if (discard.length <= 1) break;
+      const top = discard.pop();
+      deck = discard;
+      discard = [top];
+      for (let k = deck.length - 1; k > 0; k--) {
+        const j = Math.floor(Math.random() * (k + 1));
+        [deck[k], deck[j]] = [deck[j], deck[k]];
+      }
+    }
+    out.push(deck.pop());
+  }
+  return out;
+}
+
+function drawValOf(v) {
+  if (v === '+1') return 1;
+  if (v === '+2') return 2;
+  if (v === '+4') return 4;
+  if (v === '+5') return 5;
+  if (v === '+6') return 6;
+  if (v === '+10') return 10;
+  return 0;
+}
+
+function canPlay(card) {
+  const top = discard[discard.length - 1];
+  if (!top) return true;
+  if (pendingDraw > 0) {
+    const dv = drawValOf(card.value);
+    if (unoCfg.stacking && dv > 0) {
+      if (unoCfg.mode === 'nomercy') return dv >= drawValOf(lastDrawCard ? lastDrawCard.value : '+2');
+      return lastDrawCard && card.value === lastDrawCard.value;
+    }
+    if (unoCfg.skipNFlip && (card.value === 'skip' || card.value === 'rev') && card.color === activeColor) {
+      return true;
+    }
+    return false;
+  }
+  return card.color === 'wild' || card.color === activeColor || card.value === top.value;
+}
+
+function cardPts(c) {
+  if (c.color === 'wild') return 50;
+  if (['skip', 'rev', '+2', '+1', 'flip', 'skipAll', '+5', 'discAll'].includes(c.value)) return 20;
+  return parseInt(c.value, 10) || 0;
+}
+
+function labelOf(v) {
+  if (v === 'skip') return '⊘';
+  if (v === 'skipAll') return '⊘⊘';
+  if (v === 'rev') return '⇄';
+  if (v === 'wild') return '★';
+  if (v === 'flip') return 'FLIP';
+  if (v === 'discAll') return 'ALL';
+  if (v === 'wdc') return '★+C';
+  if (v === 'together') return 'LINK';
+  if (v === 'jackpot') return 'JACK';
+  return v;
+}
+
+function updateWildModalColors() {
+  const cols = flipDark ? DARK_COLORS : LIGHT_COLORS;
+  const ids = ['w-red', 'w-green', 'w-yellow', 'w-blue'];
+  ids.forEach((id, i) => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.className = 'wild-opt f-item ' + cols[i];
+    b.textContent = COL_LABEL[cols[i]];
+    b.onclick = () => pickWild(cols[i]);
+  });
+}
+
+function toggleFlipSide() {
+  flipDark = !flipDark;
+  COLORS = flipDark ? DARK_COLORS : LIGHT_COLORS;
+  document.body.classList.toggle('dark-side', flipDark);
+  const swapCard = c => {
+    if (!c.dark) return c;
+    const oldFront = { color: c.color, value: c.value };
+    c.color = c.dark.color; c.value = c.dark.value;
+    c.dark = oldFront;
+    return c;
+  };
+  hands.forEach(h => h.forEach(swapCard));
+  sortHumanHands();
+  deck.forEach(swapCard);
+  discard.forEach(swapCard);
+  const top = discard[discard.length - 1];
+  activeColor = (top && top.color !== 'wild') ? top.color : COLORS[0];
+  updateWildModalColors();
+  toast(flipDark ? 'DARK SIDE ACTIVATED!' : 'LIGHT SIDE ACTIVATED!');
+  animateDeckFlip(flipDark, flipDark ? '🌙 DARK SIDE!' : '☀️ LIGHT SIDE!');
+  beep(flipDark ? 320 : 780, 0.16);
+}
+
+function showPassTurn() {
+  waitingPass = true;
+  renderAll();
+  document.getElementById('pass-title').textContent = NAMES[turn] + "'s Turn";
+  document.getElementById('pass-modal').classList.add('show');
+  setFocus(document.getElementById('pass-ok'));
+}
+function confirmPassTurn() {
+  waitingPass = false;
+  activeHuman = turn;
+  sortHand(hands[activeHuman]);
+  document.getElementById('pass-modal').classList.remove('show');
+  renderAll();
+  beep(540, 0.08);
+  if (pendingDraw > 0 && !hands[activeHuman].some(canPlay)) {
+    toast('Cannot play! Auto-drawing +' + pendingDraw + '...');
+    turnTimer = setTimeout(() => autoDrawPenalty(activeHuman), 550);
+  } else {
+    focusBestDefault();
+  }
+}
+
+function startNewGame() {
+  clearTimeout(aiTimer); clearTimeout(turnTimer); clearTimeout(animTimer); animating = false;
+  syncNames();
+  flipDark = false;
+  COLORS = LIGHT_COLORS;
+  document.body.classList.remove('dark-side');
+  updateWildModalColors();
+  ['modal', 'win-modal', 'wild-modal', 'pass-modal', 'rules-modal', 'swap-modal', 'challenge-modal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('show');
+  });
+  deck = makeDeck();
+  discard = [];
+  hands = [drawN(7), drawN(7), drawN(7), drawN(7)];
+  sortHumanHands();
+  unoCalled = [false, false, false, false];
+  eliminated = [false, false, false, false];
+  document.querySelectorAll('.pod').forEach(p => p.classList.remove('out'));
+  turn = 0; activeHuman = 0; dir = 1; gameOver = false; waitingWild = false; waitingPass = false; waitingModal = false;
+  pendingDraw = 0; lastDrawCard = null; drewThisTurn = false; drawnTogetherLink = null; lastBluffData = null;
+
+  let first = drawN(1)[0];
+  while (first.color === 'wild' || ['flip', 'discAll', 'skipAll'].includes(first.value)) { deck.unshift(first); first = drawN(1)[0]; }
+  discard.push(first);
+  activeColor = first.color;
+
+  if (humanCount > 1 && wifiMode === 'off') {
+    showPassTurn();
+  } else {
+    renderAll();
+    focusBestDefault();
+    const mLbl = (UNO_MODES.find(x => x.id === unoCfg.mode) || UNO_MODES[0]).label;
+    toast('Merry Christmas! (' + mLbl + ')');
+  }
+  animateDealIn();
+  beep(520, 0.1);
+}
+
+function nextIdx(step = 1) {
+  let idx = turn;
+  for (let s = 0; s < step; s++) {
+    for (let k = 0; k < 4; k++) {
+      idx = (idx + dir + 40) % 4;
+      if (!eliminated[idx]) break;
+    }
+  }
+  return idx;
+}
+
+function checkMercyEliminations() {
+  if (unoCfg.mode !== 'nomercy') return false;
+  let changed = false;
+  for (let i = 0; i < 4; i++) {
+    if (!eliminated[i] && hands[i].length >= 25) {
+      eliminated[i] = true;
+      document.getElementById('pod-' + i).classList.add('out');
+      toast(NAMES[i] + ' hit 25+ cards — KNOCKED OUT!');
+      beep(200, 0.25);
+      changed = true;
+    }
+  }
+  const alive = [0, 1, 2, 3].filter(i => !eliminated[i]);
+  if (alive.length === 1) {
+    declareWinner(alive[0], NAMES[alive[0]] + ' is the last player standing!');
+    return true;
+  }
+  return false;
+}
+
+function giveDrawTo(p, count) {
+  const cards = drawN(count);
+  hands[p].push(...cards);
+  if (p < humanCount) sortHand(hands[p]);
+  unoCalled[p] = false;
+  if (drawnTogetherLink && drawnTogetherLink.includes(p)) {
+    const other = drawnTogetherLink[0] === p ? drawnTogetherLink[1] : drawnTogetherLink[0];
+    if (!eliminated[other]) {
+      hands[other].push(...drawN(count));
+      if (other < humanCount) sortHand(hands[other]);
+      unoCalled[other] = false;
+    }
+  }
+  checkMercyEliminations();
+}
+
+let _winFxRaf = 0;
+function closeWinModal() {
+  const wm = document.getElementById('win-modal');
+  if (wm) wm.classList.remove('show');
+  if (_winFxRaf) { cancelAnimationFrame(_winFxRaf); _winFxRaf = 0; }
+}
+function playAgainFromWin() {
+  closeWinModal();
+  startNewGame();
+}
+function startWinCelebration(title, sub, isHumanWin) {
+  const wm = document.getElementById('win-modal');
+  if (!wm) { openModal(title, sub); return; }
+  document.getElementById('win-kicker').textContent = isHumanWin ? '★ MERRY CHRISTMAS ★' : '❄ GAME OVER ❄';
+  document.getElementById('win-title').textContent = title;
+  document.getElementById('win-sub').textContent = sub;
+  wm.classList.add('show');
+  setFocus(document.getElementById('win-again'));
+  if (isHumanWin) {
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+      setTimeout(() => beep(freq, 0.22), idx * 110);
+    });
+  }
+  const cv = document.getElementById('win-fx-canvas');
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext('2d');
+  const cols = ['#ff3b5c', '#22eb6b', '#ffe124', '#ffffff', '#67d4ff'];
+  const parts = [];
+  const count = window.__IS_TV ? 48 : 85;
+  for (let i = 0; i < count; i++) {
+    parts.push({
+      x: Math.random() * (window.innerWidth || 1280),
+      y: Math.random() * -(window.innerHeight || 720),
+      vx: (Math.random() - 0.5) * 80,
+      vy: 90 + Math.random() * 140,
+      sz: 5 + Math.random() * 7,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 6,
+      c: cols[i % cols.length],
+      star: i % 4 === 0
+    });
+  }
+  let last = performance.now();
+  if (_winFxRaf) cancelAnimationFrame(_winFxRaf);
+  function fxTick(now) {
+    if (!wm.classList.contains('show')) { _winFxRaf = 0; return; }
+    _winFxRaf = requestAnimationFrame(fxTick);
+    const dt = Math.min(0.06, (now - last) / 1000);
+    last = now;
+    const w = wm.clientWidth || window.innerWidth || 1280;
+    const h = wm.clientHeight || window.innerHeight || 720;
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      p.x += (p.vx + Math.sin(now / 300 + i) * 28) * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vr * dt;
+      if (p.y > h + 20) { p.y = -15; p.x = Math.random() * w; }
+      if (p.x < -20) p.x = w + 15; else if (p.x > w + 20) p.x = -15;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.c;
+      if (p.star) {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.sz * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.sz * 0.5, -p.sz * 0.3, p.sz, p.sz * 0.6);
+      }
+      ctx.restore();
+    }
+  }
+  _winFxRaf = requestAnimationFrame(fxTick);
+}
+
+function declareWinner(p, customMsg) {
+  gameOver = true;
+  clearTimeout(aiTimer); clearTimeout(turnTimer); clearTimeout(animTimer);
+  animating = false;
+  const jb = document.getElementById('jump-btn');
+  if (jb) jb.classList.remove('show');
+  renderAll();
+  beep(1046, 0.3);
+  const isHumanWin = (unoCfg.mode === '2v2') ? (p % 2 === 0) : (p < humanCount);
+  if (unoCfg.mode === '2v2') {
+    const teamA = (p % 2 === 0);
+    const title = teamA ? 'YOU & LUNA WIN!' : 'Team B (Reindeer & Ginger) Wins!';
+    startWinCelebration(title, customMsg || (NAMES[p] + ' went out for their team!'), teamA);
+    return;
+  }
+  if (unoCfg.scoreGoal) {
+    let roundPts = 0;
+    for (let i = 0; i < 4; i++) if (i !== p && !eliminated[i]) hands[i].forEach(c => { roundPts += cardPts(c); });
+    scores[p] += roundPts;
+    if (scores[p] >= 500) {
+      const title = (isHumanWin && humanCount === 1) ? 'YOU WON THE MATCH!' : (NAMES[p] + ' Wins the Match!');
+      startWinCelebration(title, NAMES[p] + ' reached ' + scores[p] + ' points!', isHumanWin);
+      scores = [0, 0, 0, 0];
+    } else {
+      const title = (isHumanWin && humanCount === 1) ? 'YOU WON THE ROUND!' : (NAMES[p] + ' Wins Round!');
+      startWinCelebration(title, NAMES[p] + ' +' + roundPts + ' pts (Total: ' + scores[p] + '/500). Play Again for the next round!', isHumanWin);
+    }
+    return;
+  }
+  const winTitle = (isHumanWin && humanCount === 1) ? 'YOU WON!' : (NAMES[p] + ' Wins!');
+  const winSub = customMsg || ((isHumanWin && humanCount === 1) ? 'You won Christmas Color Cards!' : (NAMES[p] + ' won Christmas Color Cards!'));
+  startWinCelebration(winTitle, winSub, isHumanWin);
+}
+
+function checkJumpInAvailable() {
+  if (!unoCfg.jumpIn || gameOver || waitingWild || waitingPass || waitingModal || animating || pendingDraw > 0) return -1;
+  if (turn < humanCount) return -1;
+  const top = discard[discard.length - 1];
+  if (!top || top.color === 'wild') return -1;
+  return hands[activeHuman].findIndex(c => c.color === top.color && c.value === top.value);
+}
+
+function pressJumpIn(specificIdx) {
+  const jIdx = (typeof specificIdx === 'number' && specificIdx >= 0) ? specificIdx : checkJumpInAvailable();
+  if (jIdx < 0) return;
+  clearTimeout(aiTimer);
+  clearTimeout(turnTimer);
+  animating = false;
+  turn = activeHuman;
+  const jb = document.getElementById('jump-btn');
+  if (jb) jb.classList.remove('show');
+  toast(NAMES[activeHuman] + ' JUMPED IN!');
+  beep(940, 0.14);
+  playCard(activeHuman, jIdx);
+}
+
+
+function autoDrawPenalty(p) {
+  if (gameOver || pendingDraw <= 0) return;
+  const amt = pendingDraw;
+  pendingDraw = 0; lastDrawCard = null;
+  giveDrawTo(p, amt);
+  beep(300, 0.14);
+  toast(NAMES[p] + ' has no counter — auto-drawing +' + amt + '!');
+  showActionBanner('AUTO +' + amt + '!', 900);
+  animating = true;
+  showPodEffect(p, '+' + amt, '#ef6c00', true);
+  animateMultiDraw(document.getElementById('draw-btn'), seatAnchorEl(p), amt, () => {
+    animating = false;
+    renderAll();
+    if (gameOver) return;
+    if (unoCfg.drawNPlay && hands[p].some(canPlay)) {
+      toast('Drew +' + amt + '! Draw & Play: play a card!');
+      focusBestDefault();
+    } else {
+      scheduleNextTurn(false, 800);
+    }
+  });
+}
+
+function checkMissedUnoPenalties(excludeSeat) {
+  for (let q = 0; q < humanCount; q++) {
+    if (q === excludeSeat) continue;
+    if (!eliminated[q] && hands[q] && hands[q].length === 1 && !unoCalled[q]) {
+      unoCalled[q] = true;
+      drawToHand(q, 2);
+      sortHand(hands[q]);
+      toast(NAMES[q] + ' forgot to press ONE! +2 cards!');
+      beep(180, 0.25);
+      renderAll();
+      return true;
+    }
+  }
+  return false;
+}
+
+function nextTurn(skip = false) {
+  if (gameOver) return;
+  checkMissedUnoPenalties(-1);
+  drewThisTurn = false;
+  turn = nextIdx(skip ? 2 : 1);
+  const jb = document.getElementById('jump-btn');
+  if (jb) jb.classList.toggle('show', checkJumpInAvailable() >= 0);
+
+  if (turn < humanCount) {
+    if (wifiMode === 'host') {
+      activeHuman = 0;
+      sortHand(hands[turn]);
+      renderAll();
+      if (pendingDraw > 0) {
+        if (hands[turn].some(canPlay)) {
+          toast(turn === 0 ? ('Stack or Draw +' + pendingDraw + '!') : (NAMES[turn] + ' must stack or draw +' + pendingDraw));
+          if (turn === 0 && !document.querySelector('.f-item.focused')) focusBestDefault();
+        } else {
+          toast(NAMES[turn] + ' cannot stack! Auto-drawing +' + pendingDraw + '...');
+          turnTimer = setTimeout(() => autoDrawPenalty(turn), 550);
+        }
+      } else {
+        toast(turn === 0 ? 'Your Turn!' : (NAMES[turn] + "'s Turn"));
+        if (turn === 0 && !document.querySelector('.f-item.focused')) focusBestDefault();
+      }
+    } else if (humanCount > 1) {
+      showPassTurn();
+    } else {
+      activeHuman = 0;
+      sortHand(hands[0]);
+      renderAll();
+      if (pendingDraw > 0) {
+        const canDefend = hands[0].some(canPlay);
+        if (canDefend) {
+          toast('Stack or Skip n Flip against +' + pendingDraw + ', or Draw +' + pendingDraw + '!');
+          if (!document.querySelector('.f-item.focused')) focusBestDefault();
+        } else {
+          toast('Cannot play! Auto-drawing +' + pendingDraw + '...');
+          turnTimer = setTimeout(() => autoDrawPenalty(0), 550);
+        }
+      } else {
+        toast('Your Turn!');
+        if (!document.querySelector('.f-item.focused')) focusBestDefault();
+      }
+    }
+  } else {
+    renderAll();
+    aiTimer = setTimeout(aiPlay, 1150);
+  }
+}
+
+function playCard(p, idx, wildCol = null) {
+  if (gameOver || waitingWild || waitingPass || waitingModal || animating) return;
+  const card = hands[p][idx];
+  if (!card || !canPlay(card)) return;
+  const prevColor = activeColor;
+  const hadMatchBefore = hands[p].some(c => c.color === prevColor);
+
+  const handCards = document.querySelectorAll('#hand .hand-card');
+  const fromEl = (p === activeHuman && handCards[idx]) ? handCards[idx] : (document.getElementById('hand-' + p) || document.getElementById('pod-' + p));
+  const fromPt = centerOf(fromEl);
+  const toEl = document.getElementById('discard-area');
+
+  hands[p].splice(idx, 1);
+
+  if (card.color === 'wild' && !wildCol && p < humanCount) {
+    discard.push(card);
+    waitingWild = true;
+    wildPlayer = p;
+    wildPlayer._prevColor = prevColor;
+    wildPlayer._hadMatch = hadMatchBefore;
+    lastBluffData = { offender: p, prevColor, hadMatch: hadMatchBefore };
+    renderAll();
+    if (wifiMode === 'host' && p !== 0) {
+      toast('Waiting for ' + NAMES[p] + ' to pick color...');
+      return;
+    }
+    document.getElementById('wild-modal').classList.add('show');
+    setFocus(document.querySelector('#wild-modal .wild-opt'));
+    beep(660, 0.12);
+    return;
+  }
+
+  if (card.color !== 'wild') activeColor = card.color;
+  else if (wildCol) activeColor = wildCol;
+  if (card.color === 'wild') lastBluffData = { offender: p, prevColor, hadMatch: hadMatchBefore };
+
+  animating = true;
+  renderAll();
+  beep(560, 0.07);
+  animateCardFlight(fromPt, toEl, card, false, 320, () => {
+    animating = false;
+    discard.push(card);
+    showDiscardBurst(activeColor);
+    renderAll();
+    finishPlay(p, card);
+  });
+}
+
+function pickWild(col, remoteSeat) {
+  if (wifiMode === 'guest') {
+    if (!waitingWild || wildPlayer !== wifiSeat) return;
+    document.getElementById('wild-modal').classList.remove('show');
+    unoSendGuest({ type: 'uno_act', action: 'wild', col: col });
+    return;
+  }
+  if (wifiMode === 'host' && remoteSeat === undefined && wildPlayer !== 0) return;
+  if (!waitingWild) return;
+  waitingWild = false;
+  activeColor = col;
+  document.getElementById('wild-modal').classList.remove('show');
+  beep(780, 0.12);
+  finishPlay(wildPlayer, discard[discard.length - 1]);
+}
+
+function openSwapModal(p, title, body, onPick) {
+  waitingModal = true;
+  document.getElementById('swap-title').textContent = title;
+  document.getElementById('swap-body').textContent = body;
+  const box = document.getElementById('swap-btns');
+  box.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    if (i === p || eliminated[i]) continue;
+    const b = document.createElement('button');
+    b.className = 'm-btn alt f-item';
+    b.textContent = NAMES[i] + ' (' + hands[i].length + ' cards)';
+    b.onclick = () => {
+      waitingModal = false;
+      document.getElementById('swap-modal').classList.remove('show');
+      onPick(i);
+    };
+    box.appendChild(b);
+  }
+  document.getElementById('swap-modal').classList.add('show');
+  setFocus(box.querySelector('.f-item'));
+}
+
+function resolveChallenge(doChal) {
+  document.getElementById('challenge-modal').classList.remove('show');
+  waitingModal = false;
+  if (!lastBluffData) { nextTurn(false); return; }
+  const { offender, victim, hadMatch } = lastBluffData;
+  lastBluffData = null;
+  if (doChal) {
+    if (hadMatch) {
+      giveDrawTo(offender, 4);
+      toast('Bluff caught! ' + NAMES[offender] + ' draws 4!');
+      beep(920, 0.18);
+      nextTurn(false);
+    } else {
+      giveDrawTo(victim, 6);
+      toast('No bluff! ' + NAMES[victim] + ' draws 6!');
+      beep(240, 0.2);
+      nextTurn(true);
+    }
+  } else {
+    giveDrawTo(victim, 4);
+    toast(NAMES[victim] + ' draws +4!');
+    nextTurn(true);
+  }
+}
+
+function finishPlay(p, card) {
+  if (card.value === 'discAll') {
+    const extra = hands[p].filter(c => c.color === card.color);
+    hands[p] = hands[p].filter(c => c.color !== card.color);
+    extra.forEach(c => discard.push(c));
+    toast(NAMES[p] + ' discarded ALL ' + COL_LABEL[card.color] + '!');
+  }
+
+  if (hands[p].length === 1) {
+    if (p >= humanCount) {
+      unoCalled[p] = true;
+      toast(NAMES[p] + ' shouts ONE!');
+      showUnoShout(p);
+      beep(880, 0.16);
+    } else if (!unoCalled[p]) {
+      toast('1 card left! Press Color Cards now or draw +2!');
+      beep(660, 0.12);
+    }
+  } else {
+    unoCalled[p] = false;
+  }
+
+  if (hands[p].length === 0) {
+    declareWinner(p);
+    return;
+  }
+
+  // 7-0 Rule
+  if (unoCfg.sevenZero && card.value === '0') {
+    const alive = [0, 1, 2, 3].filter(i => !eliminated[i]);
+    if (alive.length > 1) {
+      const snap = alive.map(i => hands[i]);
+      alive.forEach((i, idx) => {
+        const src = dir === 1 ? (idx - 1 + alive.length) % alive.length : (idx + 1) % alive.length;
+        hands[i] = snap[src];
+      });
+      sortHumanHands();
+      toast('0 Played! Everyone rotates hands!');
+      beep(740, 0.14);
+      animating = true;
+      animateHandRotate(alive, dir, (dir === 1 ? '↻ ' : '↺ ') + 'ROTATE HANDS!', () => {
+        animating = false;
+        renderAll();
+        scheduleNextTurn(false, 450);
+      });
+      return;
+    }
+  }
+  if (unoCfg.sevenZero && card.value === '7') {
+    if (p < humanCount) {
+      openSwapModal(p, '7 Played — Swap Hands!', 'Pick a player to swap hands with:', target => {
+        const tmp = hands[p]; hands[p] = hands[target]; hands[target] = tmp;
+        sortHumanHands();
+        toast(NAMES[p] + ' swapped hands with ' + NAMES[target] + '!');
+        beep(760, 0.14);
+        animating = true;
+        animateHandSwap(p, target, '⇄ SWAP! ' + NAMES[p] + ' ⇄ ' + NAMES[target], () => {
+          animating = false;
+          renderAll();
+          nextTurn(false);
+        });
+      });
+      return;
+    } else {
+      const others = [0, 1, 2, 3].filter(i => i !== p && !eliminated[i]);
+      others.sort((a, b) => hands[a].length - hands[b].length);
+      if (others.length) {
+        const t = others[0], tmp = hands[p]; hands[p] = hands[t]; hands[t] = tmp;
+        sortHumanHands();
+        toast(NAMES[p] + ' swapped hands with ' + NAMES[t] + '!');
+        beep(760, 0.14);
+        animating = true;
+        animateHandSwap(p, t, '⇄ SWAP! ' + NAMES[p] + ' ⇄ ' + NAMES[t], () => {
+          animating = false;
+          renderAll();
+          scheduleNextTurn(false, 450);
+        });
+        return;
+      }
+    }
+  }
+
+  // Party Mania! cards
+  if (card.value === 'together') {
+    if (p < humanCount) {
+      openSwapModal(p, 'Wild Drawn Together!', 'Link yourself with a player:', target => {
+        drawnTogetherLink = [p, target];
+        toast(NAMES[p] + ' & ' + NAMES[target] + ' are Drawn Together!');
+        flashPods([p, target]);
+        showActionBanner('🔗 LINKED! ' + NAMES[p] + ' + ' + NAMES[target], 1100);
+        nextTurn(false);
+      });
+      return;
+    } else {
+      const others = [0, 1, 2, 3].filter(i => i !== p && !eliminated[i]);
+      if (others.length) {
+        drawnTogetherLink = [p, others[0]];
+        flashPods([p, others[0]]);
+        showActionBanner('🔗 LINKED! ' + NAMES[p] + ' + ' + NAMES[others[0]], 1100);
+      }
+      toast('Drawn Together activated!');
+    }
+  }
+  if (card.value === 'jackpot') {
+    const v = nextIdx(1);
+    giveDrawTo(v, 3);
+    toast('JACKPOT! ' + NAMES[v] + ' draws 3!');
+    nextTurn(true);
+    return;
+  }
+
+  // Flip!
+  if (card.value === 'flip') {
+    toggleFlipSide();
+    renderAll();
+    scheduleNextTurn(false, 950);
+    return;
+  }
+
+  // Skip Everyone!
+  if (card.value === 'skipAll') {
+    [0, 1, 2, 3].forEach(i => { if (i !== p && !eliminated[i]) showPodEffect(i, '⊘ SKIP', '#e53935', true); });
+    toast(NAMES[p] + ' Skipped Everyone — Go Again!');
+    showActionBanner('SKIP EVERYONE!');
+    beep(820, 0.14);
+    if (p < humanCount) {
+      renderAll(); focusBestDefault();
+    } else {
+      renderAll(); aiTimer = setTimeout(aiPlay, 1150);
+    }
+    return;
+  }
+
+  // Wild Draw Color (Flip Dark Side)
+  if (card.value === 'wdc') {
+    const v = nextIdx(1);
+    let cnt = 0;
+    while (cnt < 10) {
+      const d = drawN(1);
+      if (!d.length) break;
+      hands[v].push(d[0]); cnt++;
+      if (d[0].color === activeColor) break;
+    }
+    unoCalled[v] = false;
+    checkMercyEliminations();
+    toast(NAMES[v] + ' drew ' + cnt + ' until ' + COL_LABEL[activeColor] + '!');
+    showActionBanner('DRAW ' + COL_LABEL[activeColor] + '!');
+    scheduleNextTurn(true, 950);
+    return;
+  }
+
+  // Draw cards (+1, +2, +4, +5, +6, +10) & Skip n' Flip bounce
+  const dv = drawValOf(card.value);
+  if (dv > 0) {
+    if (unoCfg.stacking || unoCfg.skipNFlip) {
+      pendingDraw += dv;
+      lastDrawCard = card;
+      toast('+' + pendingDraw + ' Draw Stack!');
+      showActionBanner('+' + pendingDraw + ' STACK!');
+      beep(620, 0.14);
+      scheduleNextTurn(false, 900);
+      return;
+    }
+    const v = nextIdx(1);
+    if (card.value === '+4' && !unoCfg.noBluffing && v < humanCount && lastBluffData) {
+      lastBluffData.victim = v;
+      waitingModal = true;
+      document.getElementById('chal-body').textContent = NAMES[p] + ' played Wild +4! Challenge if you think they had ' + COL_LABEL[lastBluffData.prevColor] + '.';
+      document.getElementById('challenge-modal').classList.add('show');
+      setFocus(document.getElementById('chal-yes'));
+      return;
+    }
+    giveDrawTo(v, dv);
+    toast(NAMES[v] + ' draws +' + dv + '!');
+    showActionBanner(NAMES[v] + ' +' + dv + '!');
+    beep(620, 0.14);
+    showPodEffect(v, '+' + dv, '#ef6c00', true);
+    animateMultiDraw(document.getElementById('draw-btn'), seatAnchorEl(v), dv, () => {
+      renderAll();
+      scheduleNextTurn(true, 750);
+    });
+    return;
+  }
+
+  let skip = false;
+  let postDelay = 620;
+  if (card.value === 'skip') {
+    if (pendingDraw > 0 && unoCfg.skipNFlip) {
+      toast(NAMES[p] + " bounced +" + pendingDraw + " with Skip!");
+      showActionBanner('BOUNCED +' + pendingDraw + '!');
+      beep(720, 0.12);
+      scheduleNextTurn(false, 900);
+      return;
+    }
+    skip = true;
+    showCenterEmblem('⊘', activeColor);
+    showPodEffect(nextIdx(1), '⊘ SKIP', '#e53935', true);
+    toast(NAMES[nextIdx(1)] + ' Skipped!');
+    showActionBanner(NAMES[nextIdx(1)] + ' SKIPPED!');
+    beep(660, 0.12);
+    postDelay = 950;
+  } else if (card.value === 'rev') {
+    dir *= -1;
+    if (pendingDraw > 0 && unoCfg.skipNFlip) {
+      toast(NAMES[p] + " reversed +" + pendingDraw + " back!");
+      showActionBanner('REVERSED +' + pendingDraw + '!');
+      beep(720, 0.12);
+      scheduleNextTurn(false, 900);
+      return;
+    }
+    toast('Direction Reversed!');
+    showReverseEffect();
+    showActionBanner('REVERSE!');
+    beep(660, 0.12);
+    postDelay = 900;
+  } else {
+    beep(520, 0.08);
+  }
+  if (p < humanCount && hands[p].length === 1 && !unoCalled[p]) {
+    postDelay = Math.max(postDelay, 1850);
+  }
+  scheduleNextTurn(skip, postDelay);
+}
+
+function humanDraw(remoteSeat) {
+  if (wifiMode === 'guest') {
+    if (gameOver || waitingWild || waitingModal || turn !== wifiSeat) return;
+    unoSendGuest({ type: 'uno_act', action: 'draw' });
+    return;
+  }
+  if (wifiMode === 'host' && remoteSeat === undefined && turn !== 0) return;
+  if (gameOver || waitingWild || waitingPass || waitingModal || animating || turn >= humanCount) return;
+  const p = (remoteSeat !== undefined) ? remoteSeat : turn;
+  if (pendingDraw > 0) {
+    const amt = pendingDraw;
+    pendingDraw = 0; lastDrawCard = null;
+    giveDrawTo(p, amt);
+    beep(300, 0.14);
+    renderAll();
+    if (gameOver) return;
+    if (unoCfg.drawNPlay && hands[p].some(canPlay)) {
+      toast('Drew +' + amt + '! Draw & Play: play a card!');
+      focusBestDefault();
+    } else {
+      toast(NAMES[p] + ' drew +' + amt + '!');
+      setTimeout(() => nextTurn(false), 550);
+    }
+    return;
+  }
+
+  let drawnCard = null;
+  if (unoCfg.drawToMatch) {
+    let safety = 0;
+    while (safety++ < 25) {
+      const d = drawN(1);
+      if (!d.length) break;
+      hands[p].push(d[0]);
+      drawnCard = d[0];
+      if (canPlay(d[0])) break;
+    }
+  } else {
+    const d = drawN(1);
+    if (!d.length) return;
+    hands[p].push(d[0]);
+    drawnCard = d[0];
+  }
+  sortHand(hands[p]);
+  const drawnIdx = drawnCard ? hands[p].indexOf(drawnCard) : -1;
+  unoCalled[p] = false;
+  beep(360, 0.09);
+  checkMercyEliminations();
+  if (gameOver) return;
+  animating = true;
+  animateCardFlight(document.getElementById('draw-btn'), document.getElementById('hand'), null, true, 340, () => {
+    animating = false;
+    renderAll();
+    if (drawnCard && canPlay(drawnCard) && drawnIdx >= 0) {
+      if (unoCfg.forcePlay) {
+        toast('Force Play!');
+        showActionBanner('FORCE PLAY!', 700);
+        setTimeout(() => playCard(p, drawnIdx), 520);
+        return;
+      }
+      toast(hintsOn ? 'Drew a playable card!' : 'Drew a card — Play or pass');
+      const cards = document.querySelectorAll('#hand .hand-card');
+      if (cards[drawnIdx]) setFocus(cards[drawnIdx]);
+    } else {
+      toast('Drew a card — Turn passes');
+      scheduleNextTurn(false, 650);
+    }
+  });
+}
+
+function pressUno(remoteSeat) {
+  if (wifiMode === 'guest') {
+    if (gameOver || waitingWild || waitingModal) return;
+    if (hands[wifiSeat] && (hands[wifiSeat].length === 1 || (turn === wifiSeat && hands[wifiSeat].length === 2))) {
+      unoSendGuest({ type: 'uno_act', action: 'uno' });
+    }
+    return;
+  }
+  if (gameOver || waitingWild || waitingPass || waitingModal) return;
+  const p = (remoteSeat !== undefined) ? remoteSeat : activeHuman;
+  if (p >= humanCount) return;
+  if (hands[p].length === 1 || (turn === p && hands[p].length === 2)) {
+    unoCalled[p] = true;
+    beep(880, 0.18);
+    toast(NAMES[p] + ' shouts ONE!');
+    showUnoShout(p);
+    renderAll();
+  } else {
+    beep(190, 0.12);
+    toast('Press Color Cards when you have 1 card left (or before playing to 1)!');
+  }
+}
+
+function aiPlay() {
+  if (gameOver || turn < humanCount || waitingModal || waitingWild) return;
+  const p = turn, h = hands[p];
+  if (eliminated[p]) { nextTurn(false); return; }
+
+  const playable = [];
+  for (let i = 0; i < h.length; i++) if (canPlay(h[i])) playable.push(i);
+
+  if (pendingDraw > 0) {
+    if (playable.length) {
+      const idx = playable[0], c = h[idx];
+      const wc = c.color === 'wild' ? COLORS[0] : null;
+      playCard(p, idx, wc);
+      return;
+    }
+    const amt = pendingDraw;
+    pendingDraw = 0; lastDrawCard = null;
+    giveDrawTo(p, amt);
+    toast(NAMES[p] + ' draws +' + amt + '!');
+    if (gameOver) return;
+    if (unoCfg.drawNPlay) {
+      const p2 = [];
+      for (let i = 0; i < h.length; i++) if (canPlay(h[i])) p2.push(i);
+      if (p2.length) {
+        renderAll();
+        aiTimer = setTimeout(() => playCard(p, p2[0], h[p2[0]].color === 'wild' ? COLORS[0] : null), 360);
+        return;
+      }
+    }
+    nextTurn(false);
+    return;
+  }
+
+  if (playable.length) {
+    let idx = playable.find(i => h[i].color !== 'wild');
+    if (idx === undefined) idx = playable[0];
+    const c = h[idx];
+    let wc = null;
+    if (c.color === 'wild') {
+      const cnt = {}; COLORS.forEach(col => { cnt[col] = 0; });
+      h.forEach(x => { if (x.color !== 'wild' && cnt[x.color] !== undefined) cnt[x.color]++; });
+      wc = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+    }
+    playCard(p, idx, wc);
+  } else {
+    let drawn = null;
+    if (unoCfg.drawToMatch) {
+      let safety = 0;
+      while (safety++ < 25) {
+        const d = drawN(1);
+        if (!d.length) break;
+        h.push(d[0]); drawn = d[0];
+        if (canPlay(d[0])) break;
+      }
+    } else {
+      const d = drawN(1);
+      if (d.length) { h.push(d[0]); drawn = d[0]; }
+    }
+    checkMercyEliminations();
+    if (gameOver) return;
+    animating = true;
+    animateCardFlight(document.getElementById('draw-btn'), document.getElementById('pod-' + p), null, true, 340, () => {
+      animating = false;
+      renderAll();
+      if (drawn && canPlay(drawn)) {
+        toast(NAMES[p] + ' drew & plays!');
+        aiTimer = setTimeout(() => {
+          playCard(p, h.length - 1, drawn.color === 'wild' ? COLORS[Math.floor(Math.random() * COLORS.length)] : null);
+        }, 600);
+        return;
+      }
+      toast(NAMES[p] + ' drew a card');
+      scheduleNextTurn(false, 650);
+    });
+  }
+}
+
+const XMAS_SVGS = [
+  // Holly & glowing berries
+  `<svg viewBox="0 0 28 28"><path d="M14,13 C9,6 3,7 3,13 C7,15 10,17 14,15 Z" fill="#18b848" stroke="#083d17" stroke-width="1.4"/><path d="M14,13 C19,6 25,7 25,13 C21,15 18,17 14,15 Z" fill="#22d358" stroke="#083d17" stroke-width="1.4"/><circle cx="11.5" cy="17.5" r="3.4" fill="#ff1e38" stroke="#5c000b" stroke-width="1.2"/><circle cx="16.5" cy="17.5" r="3.4" fill="#ff1e38" stroke="#5c000b" stroke-width="1.2"/><circle cx="14" cy="13.5" r="3.4" fill="#ff3b52" stroke="#5c000b" stroke-width="1.2"/><circle cx="13" cy="12.3" r="1" fill="#fff"/></svg>`,
+  // Bright gold Christmas star
+  `<svg viewBox="0 0 28 28"><polygon points="14,2 17.6,9.6 26,10.8 19.8,16.6 21.4,25 14,21 6.6,25 8.2,16.6 2,10.8 10.4,9.6" fill="#ffe124" stroke="#8a5200" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="11" r="1.8" fill="#fff9c4"/></svg>`,
+  // Candy cane
+  `<svg viewBox="0 0 28 28"><path d="M10,24 L10,11 A5.5,5.5 0 0,1 21,11" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/><path d="M10,24 L10,11 A5.5,5.5 0 0,1 21,11" fill="none" stroke="#ff1e38" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="4 4"/><path d="M10,24 L10,11 A5.5,5.5 0 0,1 21,11" fill="none" stroke="#300" stroke-width="6.8" stroke-linecap="round" opacity="0.18"/></svg>`,
+  // Christmas ornament
+  `<svg viewBox="0 0 28 28"><rect x="11.5" y="3" width="5" height="3.5" rx="1" fill="#ffe124" stroke="#7a4800" stroke-width="1"/><circle cx="14" cy="15.5" r="9" fill="#ff2442" stroke="#5c000d" stroke-width="1.5"/><path d="M6.5,14 Q14,18 21.5,14" fill="none" stroke="#ffe124" stroke-width="2.2"/><circle cx="11" cy="11.5" r="2" fill="#ffffff" opacity="0.85"/></svg>`,
+  // Crisp snowflake
+  `<svg viewBox="0 0 28 28"><g stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"><line x1="14" y1="3" x2="14" y2="25"/><line x1="4.5" y1="8.5" x2="23.5" y2="19.5"/><line x1="23.5" y1="8.5" x2="4.5" y2="19.5"/></g><circle cx="14" cy="14" r="2.8" fill="#8ce8ff" stroke="#ffffff" stroke-width="1.3"/></svg>`
+];
+function xmasCornerSvg(color, value) {
+  if (color === 'wild') return XMAS_SVGS[1];
+  const ci = { red: 0, green: 2, blue: 4, yellow: 1, magenta: 3, teal: 4, orange: 1, purple: 3 }[color] || 0;
+  const vi = parseInt(value, 10);
+  const idx = isNaN(vi) ? ci : (ci + vi) % XMAS_SVGS.length;
+  return XMAS_SVGS[idx];
+}
+let _cardSvgUid = 0;
+const UNO_PALETTES = {
+  red:     ['#ff4552', '#cf0816', '#6e0007'],
+  green:   ['#35e860', '#0e962b', '#044510'],
+  blue:    ['#36b0ff', '#0660cf', '#012869'],
+  yellow:  ['#ffea3b', '#e89b00', '#9e5400'],
+  wild:    ['#2b3759', '#11182e', '#050812'],
+  magenta: ['#ff4791', '#cc1458', '#69042c'],
+  teal:    ['#29e8cf', '#008c7e', '#003d34'],
+  orange:  ['#ff9638', '#e66300', '#872800'],
+  purple:  ['#bc57ff', '#711996', '#330552']
+};
+
+function cardCenterVector(val, sym) {
+  if (val === 'skip') {
+    return `
+      <g transform="translate(100,146)">
+        <circle cx="3" cy="4" r="36" fill="none" stroke="rgba(0,0,0,0.65)" stroke-width="14"/>
+        <line x1="-22" y1="-21" x2="28" y2="29" stroke="rgba(0,0,0,0.65)" stroke-width="14" stroke-linecap="round"/>
+        <circle cx="0" cy="0" r="36" fill="none" stroke="#000" stroke-width="17"/>
+        <line x1="-25" y1="-25" x2="25" y2="25" stroke="#000" stroke-width="17" stroke-linecap="round"/>
+        <circle cx="0" cy="0" r="36" fill="none" stroke="#fff" stroke-width="10.5"/>
+        <line x1="-25" y1="-25" x2="25" y2="25" stroke="#fff" stroke-width="10.5" stroke-linecap="round"/>
+      </g>`;
+  }
+  if (val === 'skipAll') {
+    return `
+      <g transform="translate(100,146)">
+        <g transform="translate(-15,-14) scale(0.66)">
+          <circle cx="0" cy="0" r="34" fill="none" stroke="#000" stroke-width="16"/>
+          <line x1="-24" y1="-24" x2="24" y2="24" stroke="#000" stroke-width="16" stroke-linecap="round"/>
+          <circle cx="0" cy="0" r="34" fill="none" stroke="#fff" stroke-width="10"/>
+          <line x1="-24" y1="-24" x2="24" y2="24" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(15,14) scale(0.66)">
+          <circle cx="0" cy="0" r="34" fill="none" stroke="#000" stroke-width="16"/>
+          <line x1="-24" y1="-24" x2="24" y2="24" stroke="#000" stroke-width="16" stroke-linecap="round"/>
+          <circle cx="0" cy="0" r="34" fill="none" stroke="#fff" stroke-width="10"/>
+          <line x1="-24" y1="-24" x2="24" y2="24" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+        </g>
+      </g>`;
+  }
+  if (val === 'rev') {
+    return `
+      <g transform="translate(100,146)">
+        <g transform="translate(3,4)" opacity="0.6">
+          <path d="M-28,-10 C-18,-32 14,-34 26,-16 L34,-24 L32,4 L6,-4 L15,-11 C7,-22 -12,-20 -18,-6 Z" fill="#000"/>
+          <path d="M28,10 C18,32 -14,34 -26,16 L-34,24 L-32,-4 L-6,4 L-15,11 C-7,22 12,20 18,6 Z" fill="#000"/>
+        </g>
+        <path d="M-28,-10 C-18,-32 14,-34 26,-16 L34,-24 L32,4 L6,-4 L15,-11 C7,-22 -12,-20 -18,-6 Z" fill="#fff" stroke="#000" stroke-width="5.5" stroke-linejoin="round" paint-order="stroke fill"/>
+        <path d="M28,10 C18,32 -14,34 -26,16 L-34,24 L-32,-4 L-6,4 L-15,11 C-7,22 12,20 18,6 Z" fill="#fff" stroke="#000" stroke-width="5.5" stroke-linejoin="round" paint-order="stroke fill"/>
+      </g>`;
+  }
+  if (val === 'wild') {
+    return `
+      <g transform="translate(100,130)">
+        <polygon points="0,-32 9,-10 32,-8 14,8 19,31 0,18 -19,31 -14,8 -32,-8 -9,-10" fill="#ffe63b" stroke="#000" stroke-width="6.5" stroke-linejoin="round" paint-order="stroke fill"/>
+        <polygon points="0,-21 6,-7 21,-5 9,5 13,20 0,12 -13,20 -9,5 -21,-5 -6,-7" fill="#fff9c4"/>
+      </g>
+      <text x="100" y="192" text-anchor="middle" font-family="'Arial Black','Trebuchet MS',sans-serif" font-weight="900" font-style="italic" font-size="28" fill="#fff" stroke="#000" stroke-width="7" stroke-linejoin="round" paint-order="stroke fill">WILD</text>`;
+  }
+  if (/^\+\d+$/.test(val)) {
+    const fs = sym.length <= 2 ? 64 : 50;
+    return `
+      <g transform="translate(100,116)">
+        <rect x="-26" y="-24" width="28" height="38" rx="4" fill="#fff" stroke="#000" stroke-width="4" transform="rotate(-12)"/>
+        <rect x="-2" y="-18" width="28" height="38" rx="4" fill="#ffe854" stroke="#000" stroke-width="4" transform="rotate(10)"/>
+      </g>
+      <text x="102" y="196" text-anchor="middle" font-family="'Arial Black','Trebuchet MS',sans-serif" font-weight="900" font-style="italic" font-size="${fs}" fill="rgba(0,0,0,0.65)">${sym}</text>
+      <text x="98" y="192" text-anchor="middle" font-family="'Arial Black','Trebuchet MS',sans-serif" font-weight="900" font-style="italic" font-size="${fs}" fill="#fff" stroke="#000" stroke-width="8.5" stroke-linejoin="round" paint-order="stroke fill">${sym}</text>`;
+  }
+  const len = sym.length;
+  const fs = len === 1 ? 108 : (len === 2 ? 72 : (len === 3 ? 50 : 38));
+  const dy = len === 1 ? 182 : (len === 2 ? 170 : 160);
+  const ul = (sym === '6' || sym === '9')
+    ? `<rect x="70" y="194" width="60" height="8" rx="4" fill="#fff" stroke="#000" stroke-width="4" paint-order="stroke fill"/>`
+    : '';
+  return `
+    <text x="102" y="${dy + 5}" text-anchor="middle" font-family="'Arial Black','Trebuchet MS',sans-serif" font-weight="900" font-style="italic" font-size="${fs}" fill="rgba(0,0,0,0.62)">${sym}</text>
+    <text x="98" y="${dy}" text-anchor="middle" font-family="'Arial Black','Trebuchet MS',sans-serif" font-weight="900" font-style="italic" font-size="${fs}" fill="#fff" stroke="#000" stroke-width="9.5" stroke-linejoin="round" paint-order="stroke fill">${sym}</text>
+    ${ul}`;
+}
+
+function renderCard(card, playable, isHand, idx) {
+  const b = document.createElement('button');
+  b.className = 'card' + (isHand ? ' hand-card f-item' : '');
+  if (isHand && turn === activeHuman && hintsOn) b.classList.add(playable ? 'playable' : 'dim');
+  const sym = labelOf(card.value);
+  const pal = UNO_PALETTES[card.color] || UNO_PALETTES.wild;
+  const uid = ++_cardSvgUid;
+  const cornerFs = sym.length <= 2 ? 27 : (sym.length === 3 ? 21 : 17);
+  const xSvg = xmasCornerSvg(card.color, card.value);
+  const innerIcon = xSvg.replace(/^<svg[^>]*>/i, '').replace(/<\/svg>$/i, '');
+  const ovalFill = card.color === 'wild'
+    ? `<g clip-path="url(#ovc${uid})">
+         <rect x="0" y="0" width="100" height="144" fill="#ff2a38"/>
+         <rect x="100" y="0" width="100" height="144" fill="#1b98ff"/>
+         <rect x="0" y="144" width="100" height="144" fill="#ffe626"/>
+         <rect x="100" y="144" width="100" height="144" fill="#2be357"/>
+       </g>`
+    : `<ellipse cx="100" cy="144" rx="68" ry="102" transform="rotate(24 100 144)" fill="rgba(0,0,0,0.22)"/>`;
+  const cb = (unoCfg.colorblind && card.color !== 'wild')
+    ? `<rect x="12" y="128" width="24" height="26" rx="6" fill="rgba(0,0,0,0.82)" stroke="#fff" stroke-width="1.5"/><text x="24" y="147" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="16" fill="#fff">${card.color[0].toUpperCase()}</text>`
+    : '';
+  b.innerHTML = `<svg class="card-svg" viewBox="0 0 200 288" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="cg${uid}" x1="0.1" y1="0" x2="0.9" y2="1">
+        <stop offset="0%" stop-color="${pal[0]}"/>
+        <stop offset="55%" stop-color="${pal[1]}"/>
+        <stop offset="100%" stop-color="${pal[2]}"/>
+      </linearGradient>
+      <linearGradient id="sh${uid}" x1="0" y1="0" x2="0.8" y2="0.9">
+        <stop offset="0%" stop-color="rgba(255,255,255,0.28)"/>
+        <stop offset="45%" stop-color="rgba(255,255,255,0.04)"/>
+        <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+      </linearGradient>
+      <pattern id="cc${uid}" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+        <rect width="9" height="18" fill="#ffffff"/>
+        <rect x="9" width="9" height="18" fill="#d91624"/>
+      </pattern>
+      <linearGradient id="sn${uid}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="100%" stop-color="#cce5ff"/>
+      </linearGradient>
+      <clipPath id="ovc${uid}">
+        <ellipse cx="100" cy="144" rx="68" ry="102" transform="rotate(24 100 144)"/>
+      </clipPath>
+      <clipPath id="in${uid}">
+        <rect x="9" y="9" width="182" height="270" rx="10"/>
+      </clipPath>
+    </defs>
+    <!-- Candy-cane outer trim + crisp white border -->
+    <rect x="0" y="0" width="200" height="288" rx="14" fill="url(#cc${uid})"/>
+    <rect x="4" y="4" width="192" height="280" rx="12" fill="#ffffff"/>
+    <!-- Colored card body -->
+    <rect x="9" y="9" width="182" height="270" rx="10" fill="url(#cg${uid})"/>
+    <!-- Full-card Christmas interior decorations (clipped inside card face) -->
+    <g clip-path="url(#in${uid})">
+      <!-- Diagonal festive sheen -->
+      <path d="M9,19 Q9,9 19,9 L181,9 Q191,9 191,19 L191,115 Q100,158 9,190 Z" fill="url(#sh${uid})"/>
+      <!-- Soft pine tree silhouettes across lower backdrop -->
+      <g fill="rgba(0,0,0,0.18)">
+        <polygon points="10,279 34,205 58,279"/>
+        <polygon points="142,279 166,205 190,279"/>
+        <polygon points="48,279 70,224 92,279"/>
+      </g>
+      <!-- Top pine garland & twinkling string lights -->
+      <path d="M9,9 Q55,34 100,18 Q145,34 191,9 L191,17 Q145,42 100,26 Q55,42 9,17 Z" fill="#0d4f1c" opacity="0.72"/>
+      <g>
+        <circle cx="48" cy="24" r="4" fill="#ffe84d"/><circle cx="74" cy="24" r="3.5" fill="#ff4d6d"/>
+        <circle cx="100" cy="21" r="4" fill="#5ce1ff"/><circle cx="126" cy="24" r="3.5" fill="#70ff7a"/>
+        <circle cx="152" cy="24" r="4" fill="#ffe84d"/>
+      </g>
+      <!-- Hanging Christmas ornaments on left & right -->
+      <g opacity="0.88">
+        <line x1="28" y1="22" x2="28" y2="66" stroke="#ffe47a" stroke-width="1.5"/>
+        <circle cx="28" cy="74" r="9" fill="#ff364a" stroke="#ffe47a" stroke-width="1.5"/>
+        <circle cx="25" cy="71" r="2.2" fill="#fff" opacity="0.85"/>
+        <line x1="172" y1="22" x2="172" y2="74" stroke="#ffe47a" stroke-width="1.5"/>
+        <circle cx="172" cy="82" r="9" fill="#ffd83b" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="169" cy="79" r="2.2" fill="#fff" opacity="0.85"/>
+      </g>
+      <!-- Crisp 6-point snowflakes & falling snow across the card -->
+      <g stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.52">
+        <g transform="translate(26,118)"><line x1="-6" y1="0" x2="6" y2="0"/><line x1="-3" y1="-5.2" x2="3" y2="5.2"/><line x1="3" y1="-5.2" x2="-3" y2="5.2"/></g>
+        <g transform="translate(174,166)"><line x1="-6" y1="0" x2="6" y2="0"/><line x1="-3" y1="-5.2" x2="3" y2="5.2"/><line x1="3" y1="-5.2" x2="-3" y2="5.2"/></g>
+        <g transform="translate(32,188) scale(0.85)"><line x1="-6" y1="0" x2="6" y2="0"/><line x1="-3" y1="-5.2" x2="3" y2="5.2"/><line x1="3" y1="-5.2" x2="-3" y2="5.2"/></g>
+        <g transform="translate(168,122) scale(0.85)"><line x1="-6" y1="0" x2="6" y2="0"/><line x1="-3" y1="-5.2" x2="3" y2="5.2"/><line x1="3" y1="-5.2" x2="-3" y2="5.2"/></g>
+      </g>
+      <g fill="#ffffff" opacity="0.45">
+        <circle cx="48" cy="72" r="2.2"/><circle cx="150" cy="64" r="2.4"/>
+        <circle cx="22" cy="154" r="2"/><circle cx="178" cy="198" r="2.2"/>
+        <circle cx="52" cy="232" r="2.4"/><circle cx="144" cy="230" r="2"/>
+      </g>
+      <!-- Snowy bottom drift & tiny gift boxes -->
+      <path d="M9,264 Q45,252 84,264 Q124,254 162,262 Q178,256 191,262 L191,279 L9,279 Z" fill="url(#sn${uid})" opacity="0.92"/>
+      <g transform="translate(86,256)">
+        <rect x="0" y="0" width="14" height="13" rx="2" fill="#e61c2b" stroke="#fff" stroke-width="1"/>
+        <rect x="5.5" y="0" width="3" height="13" fill="#ffe45c"/>
+        <rect x="0" y="5" width="14" height="3" fill="#ffe45c"/>
+      </g>
+      <g transform="translate(104,258)">
+        <rect x="0" y="0" width="12" height="11" rx="2" fill="#189e38" stroke="#fff" stroke-width="1"/>
+        <rect x="4.5" y="0" width="3" height="11" fill="#ff3b4e"/>
+        <rect x="0" y="4" width="12" height="3" fill="#ff3b4e"/>
+      </g>
+      <!-- Snowdrift cap along top center -->
+      <path d="M50,9 L150,9 C146,20 134,15 122,22 C110,15 94,24 80,18 C68,23 56,18 50,9 Z" fill="url(#sn${uid})" opacity="0.95"/>
+    </g>
+    <!-- Gold hairline inner card border -->
+    <rect x="9" y="9" width="182" height="270" rx="10" fill="none" stroke="#ffe47a" stroke-width="2"/>
+    <!-- Gold-trimmed Color Cards oval with dark-tinted backing for maximum symbol contrast -->
+    ${ovalFill}
+    <ellipse cx="100" cy="144" rx="70" ry="104" transform="rotate(24 100 144)" fill="none" stroke="#ffe47a" stroke-width="2.8"/>
+    <ellipse cx="100" cy="144" rx="67" ry="101" transform="rotate(24 100 144)" fill="none" stroke="#ffffff" stroke-width="5"/>
+    <!-- High-contrast center symbol / action -->
+    ${cardCenterVector(card.value, sym)}
+    <!-- Crisp corner indices + Christmas corner icons -->
+    <text x="19" y="42" font-family="'Arial Black','Trebuchet MS',sans-serif" font-weight="900" font-style="italic" font-size="${cornerFs}" fill="#fff" stroke="#000" stroke-width="5.5" stroke-linejoin="round" paint-order="stroke fill">${sym}</text>
+    <g transform="translate(181,246) rotate(180)">
+      <text x="0" y="0" font-family="'Arial Black','Trebuchet MS',sans-serif" font-weight="900" font-style="italic" font-size="${cornerFs}" fill="#fff" stroke="#000" stroke-width="5.5" stroke-linejoin="round" paint-order="stroke fill">${sym}</text>
+    </g>
+    <g transform="translate(158,14) scale(0.95)">${innerIcon}</g>
+    <g transform="translate(42,274) rotate(180) scale(0.95)">${innerIcon}</g>
+    ${cb}
+  </svg>`;
+  if (isHand) {
+    b.onclick = () => {
+      if (wifiMode === 'guest') {
+        if (turn !== wifiSeat || waitingWild || waitingModal || gameOver) return;
+        if (canPlay(card)) unoSendGuest({ type: 'uno_act', action: 'play', idx: idx });
+        else { beep(190, 0.12); toast(pendingDraw > 0 ? ('Must stack or draw +' + pendingDraw + '!') : (hintsOn ? 'Match color or number!' : 'Cannot play that card')); }
+        return;
+      }
+      if (wifiMode === 'host' && turn !== 0) {
+        // Host player can still Jump In if Jump-In is active during an AI's turn
+        if (!(unoCfg.jumpIn && turn >= humanCount)) return;
+      }
+      if (turn !== activeHuman && unoCfg.jumpIn && turn >= humanCount && !waitingWild && !waitingPass && !waitingModal && !animating && !gameOver && pendingDraw <= 0) {
+        const top = discard[discard.length - 1];
+        if (top && top.color !== 'wild' && card.color === top.color && card.value === top.value) {
+          pressJumpIn(idx);
+          return;
+        }
+      }
+      if (turn !== activeHuman || turn >= humanCount || waitingWild || waitingPass || waitingModal || gameOver) return;
+      if (canPlay(card)) playCard(activeHuman, idx);
+      else { beep(190, 0.12); toast(pendingDraw > 0 ? ('Must stack or draw +' + pendingDraw + '!') : (hintsOn ? 'Match color or number!' : 'Cannot play that card')); }
+    };
+  }
+  return b;
+}
+
+function renderOpp(id, cnt) {
+  const el = document.getElementById(id);
+  const n = Math.min(cnt, 12);
+  if (el.dataset.cnt === String(n)) return;
+  el.dataset.cnt = String(n);
+  let s = '';
+  for (let i = 0; i < n; i++) s += '<div class="mini-back"></div>';
+  el.innerHTML = s;
+}
+
+function renderAll() {
+  document.getElementById('dir-arrows').classList.toggle('ccw', dir === -1);
+  const ring = document.getElementById('color-ring');
+  ring.style.borderColor = COL_HEX[activeColor];
+
+  for (let p = 0; p < 4; p++) {
+    document.getElementById('pod-' + p).classList.toggle('active', turn === p && !gameOver);
+    const np = document.querySelector('#pod-' + p + ' .nameplate');
+    if (np && NAMES[p]) {
+      const nKey = NAMES[p] + '|' + unoCfg.mode;
+      if (np.dataset.nkey !== nKey) {
+        np.dataset.nkey = nKey;
+        let badge = '';
+        if (unoCfg.mode === '2v2') badge = (p % 2 === 0) ? '<span class="team-tag">TEAM A</span>' : '<span class="team-tag t1">TEAM B</span>';
+        np.innerHTML = NAMES[p] + badge;
+      }
+    }
+    const cntEl = document.getElementById('cnt-' + p);
+    const cntStr = String(hands[p].length);
+    if (cntEl.textContent !== cntStr) cntEl.textContent = cntStr;
+    document.getElementById('uno-' + p).classList.toggle('show', hands[p].length === 1);
+  }
+  renderOpp('hand-1', hands[1].length);
+  renderOpp('hand-2', hands[2].length);
+  renderOpp('hand-3', hands[3].length);
+
+  const disc = document.getElementById('discard-cards');
+  const topC = discard[discard.length - 1];
+  const prevC = discard[discard.length - 2];
+  const discKey = discard.length + '|' + (topC ? topC.color + ':' + topC.value : '') + '|' + (prevC ? prevC.color + ':' + prevC.value : '') + '|' + flipDark;
+  if (disc.dataset.dkey !== discKey) {
+    disc.dataset.dkey = discKey;
+    disc.innerHTML = '';
+    const start = Math.max(0, discard.length - 2);
+    const ang = [-10, 4];
+    for (let i = start; i < discard.length; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'discard-slot';
+      slot.style.transform = `rotate(${ang[(i - start) % 2]}deg)`;
+      const c = renderCard(discard[i], false, false, i);
+      c.style.width = '100%'; c.style.height = '100%';
+      slot.appendChild(c);
+      disc.appendChild(slot);
+    }
+  }
+
+  if (hands[activeHuman] && hands[activeHuman].length > 1) sortHand(hands[activeHuman]);
+  const handEl = document.getElementById('hand');
+  const showCards = wifiMode !== 'off' || !(humanCount > 1 && (waitingPass || turn >= humanCount));
+  const curHand = showCards ? hands[activeHuman] : [];
+  const vw = window.innerWidth || 1280;
+  const vh = window.innerHeight || 720;
+  const isPort = vh > vw;
+  const handKey = (window.__IS_TV ? 'tv' : 'ph') + '|' + vw + '|' + activeHuman + '|' + (turn === activeHuman ? '1' : '0') + '|' + activeColor + '|' + pendingDraw + '|' + (hintsOn ? '1' : '0') + '|' + (flipDark ? '1' : '0') + '|' + (topC ? topC.color + ':' + topC.value : '') + '|' + curHand.map(c => c.color + ':' + c.value + ':' + (canPlay(c) ? '1' : '0')).join(',');
+  if (handEl.dataset.hkey !== handKey) {
+    handEl.dataset.hkey = handKey;
+    const prevFocusedIdx = Array.from(handEl.querySelectorAll('.hand-card')).findIndex(x => x.classList.contains('focused'));
+    handEl.innerHTML = '';
+    const tot = curHand.length;
+    const cardW = isPort ? 96 : Math.max(74, Math.min(110, vw * 0.078));
+    const availW = isPort ? Math.max(240, vw * 0.94) : Math.max(360, vw * 0.64);
+    let ml = isPort ? -16 : -20;
+    if (tot > 1 && (cardW + (tot - 1) * (cardW + ml)) > availW) {
+      ml = Math.max(-(cardW - 22), Math.floor((availW - cardW) / (tot - 1) - cardW));
+    }
+    const frag = document.createDocumentFragment();
+    curHand.forEach((c, idx) => {
+      const el = renderCard(c, canPlay(c), true, idx);
+      if (idx > 0) el.style.marginLeft = ml + 'px';
+      const sp = (idx - (tot - 1) / 2) * (isPort && tot > 7 ? 1 : 2);
+      el.style.transform = `rotate(${sp}deg)` + (hintsOn && turn === activeHuman && canPlay(c) ? ' translateY(-10px)' : '');
+      frag.appendChild(el);
+    });
+    handEl.appendChild(frag);
+    if (!document.querySelector('.f-item.focused') && curHand.length) {
+      const cards = handEl.querySelectorAll('.hand-card');
+      const targetIdx = prevFocusedIdx >= 0 ? Math.min(prevFocusedIdx, cards.length - 1) : 0;
+      setFocus(cards[targetIdx]);
+    }
+  }
+
+  updateStackPillar();
+  const isMyTurn = (!gameOver && !waitingPass && turn === activeHuman && turn < humanCount);
+  const ytb = document.getElementById('your-turn-badge');
+  if (ytb) ytb.classList.toggle('show', isMyTurn);
+  handEl.classList.toggle('not-turn', !isMyTurn);
+  const jbSync = document.getElementById('jump-btn');
+  if (jbSync) jbSync.classList.toggle('show', checkJumpInAvailable() >= 0);
+  document.getElementById('uno-btn').classList.toggle('ready', hands[activeHuman].length <= 2 && !unoCalled[activeHuman]);
+  if (wifiMode === 'host' && typeof broadcastUnoState === 'function') {
+    broadcastUnoState();
+  }
+}
+
+// TV Remote Spatial Focus
+function getFocusables() {
+  const profM = document.getElementById('p2p-profiles-modal');
+  if (profM && profM.classList.contains('open')) {
+    return Array.from(profM.querySelectorAll('.f-item')).filter(el => el.offsetParent !== null);
+  }
+  if (document.getElementById('win-modal') && document.getElementById('win-modal').classList.contains('show')) {
+    return Array.from(document.querySelectorAll('#win-modal .f-item'));
+  }
+  if (document.getElementById('win-modal') && document.getElementById('win-modal').classList.contains('show')) {
+    closeWinModal();
+    openMenu();
+    return true;
+  }
+  if (document.getElementById('modal').classList.contains('show')) {
+    return Array.from(document.querySelectorAll('#modal .f-item'));
+  }
+  if (document.getElementById('wifi-modal').classList.contains('show')) {
+    return Array.from(document.querySelectorAll('#wifi-modal .f-item')).filter(el => el.offsetParent !== null);
+  }
+  if (document.getElementById('pass-modal').classList.contains('show')) {
+    return Array.from(document.querySelectorAll('#pass-modal .f-item'));
+  }
+  if (document.getElementById('guide-modal').classList.contains('show')) {
+    return Array.from(document.querySelectorAll('#guide-modal .f-item'));
+  }
+  if (document.getElementById('rules-modal').classList.contains('show')) {
+    return Array.from(document.querySelectorAll('#rules-modal .f-item'));
+  }
+  if (document.getElementById('swap-modal').classList.contains('show')) {
+    return Array.from(document.querySelectorAll('#swap-modal .f-item'));
+  }
+  if (document.getElementById('challenge-modal').classList.contains('show')) {
+    return Array.from(document.querySelectorAll('#challenge-modal .f-item'));
+  }
+  if (document.getElementById('wild-modal').classList.contains('show')) {
+    return Array.from(document.querySelectorAll('#wild-modal .f-item'));
+  }
+  return Array.from(document.querySelectorAll('#top-bar .f-item, #draw-btn, #jump-btn.show, #uno-btn, #hand .hand-card'));
+}
+
+let _focusedEl = null;
+function setFocus(el) {
+  if (_focusedEl && _focusedEl !== el) _focusedEl.classList.remove('focused');
+  document.querySelectorAll('.f-item.focused').forEach(x => { if (x !== el) x.classList.remove('focused'); });
+  _focusedEl = el || null;
+  if (el) {
+    el.classList.add('focused');
+    if (!window.__IS_TV) {
+      try { el.focus({ preventScroll: true }); } catch (e) {}
+    }
+    if (document.getElementById('rules-modal').classList.contains('show')) {
+      const md = document.getElementById('mode-desc');
+      if (md) {
+        if (el.id === 'r-mode') {
+          const m = UNO_MODES.find(x => x.id === unoCfg.mode) || UNO_MODES[0];
+          md.textContent = m.desc;
+        } else if (el.dataset && el.dataset.tip) {
+          md.textContent = el.dataset.tip;
+        }
+      }
+    }
+  }
+}
+
+function focusBestDefault() {
+  const cards = Array.from(document.querySelectorAll('#hand .hand-card'));
+  if (!hintsOn) {
+    if (cards.length) setFocus(cards[0]);
+    else setFocus(document.getElementById('draw-btn'));
+    return;
+  }
+  const playIdx = hands[activeHuman].findIndex(canPlay);
+  if (playIdx !== -1 && cards[playIdx]) {
+    setFocus(cards[playIdx]);
+  } else {
+    setFocus(document.getElementById('draw-btn'));
+  }
+}
+
+function moveFocus(dx, dy) {
+  window.__lastDpadAt = performance.now();
+  let cur = (_focusedEl && _focusedEl.isConnected && _focusedEl.classList.contains('focused'))
+    ? _focusedEl
+    : document.querySelector('.f-item.focused');
+  if (dy === 0 && dx !== 0 && cur && cur.classList.contains('hand-card') && cur.parentElement && cur.parentElement.id === 'hand') {
+    const nextCard = dx > 0 ? cur.nextElementSibling : cur.previousElementSibling;
+    if (nextCard && nextCard.classList.contains('hand-card')) {
+      setFocus(nextCard);
+      return;
+    }
+  }
+  if (dy < 0 && dx === 0 && cur && (cur.classList.contains('hand-card') || cur.id === 'uno-btn' || cur.id === 'jump-btn')) {
+    const db = document.getElementById('draw-btn');
+    if (db && db.offsetParent !== null) {
+      setFocus(db);
+      return;
+    }
+  }
+  const list = getFocusables();
+  if (!list.length) return;
+  if (!cur || list.indexOf(cur) === -1) {
+    setFocus(list[0]);
+    return;
+  }
+  const cr = cur.getBoundingClientRect();
+  const cx = cr.left + cr.width / 2;
+  const cy = cr.top + cr.height / 2;
+  let best = null, bestScore = Infinity;
+
+  for (const el of list) {
+    if (el === cur) continue;
+    const r = el.getBoundingClientRect();
+    const ex = r.left + r.width / 2;
+    const ey = r.top + r.height / 2;
+    const vx = ex - cx, vy = ey - cy;
+    if (dx !== 0 && vx * dx <= 5) continue;
+    if (dy !== 0 && vy * dy <= 5) continue;
+    if (document.getElementById('modal').classList.contains('show') && dx !== 0 && Math.abs(vy) > 26) continue;
+    const _pm = document.getElementById('p2p-profiles-modal');
+    if (_pm && _pm.classList.contains('open') && dx !== 0 && Math.abs(vy) > 36) continue;
+    const dist = Math.hypot(vx, vy);
+    const ortho = dx !== 0 ? Math.abs(vy) : Math.abs(vx);
+    const score = dist + ortho * 3.5;
+    if (score < bestScore) { bestScore = score; best = el; }
+  }
+  if (!best && dy !== 0 && list.length > 1) {
+    let wBestScore = Infinity;
+    for (const el of list) {
+      if (el === cur) continue;
+      const r = el.getBoundingClientRect();
+      const ex = r.left + r.width / 2, ey = r.top + r.height / 2;
+      const sc = (dy > 0 ? ey : -ey) * 1000 + Math.abs(ex - cx);
+      if (sc < wBestScore) { wBestScore = sc; best = el; }
+    }
+  }
+  if (best) setFocus(best);
+}
+
+let lastAct = 0;
+function activateFocused() {
+  ensureMusicStarted();
+  const now = Date.now();
+  if (now - lastAct < 120) return;
+  lastAct = now;
+  const cur = document.querySelector('.f-item.focused') || getFocusables()[0];
+  if (cur && cur.click) cur.click();
+}
+
+function openMenu() { openModal('Christmas Color Cards', 'Use D-Pad to move between cards, Draw Card, ONE!, Theme, and Menu.'); }
+function openModal(t, b) {
+  document.getElementById('m-title').textContent = t;
+  document.getElementById('m-body').textContent = b;
+  document.getElementById('modal').classList.add('show');
+  setFocus(document.getElementById('m-new'));
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+  focusBestDefault();
+}
+function handleBack() {
+  const _pm = document.getElementById('p2p-profiles-modal');
+  if (_pm && _pm.classList.contains('open')) return true;
+  if (document.getElementById('guide-modal').classList.contains('show')) {
+    closeGuideModal();
+    return true;
+  }
+  if (document.getElementById('wifi-modal').classList.contains('show')) {
+    closeWifiModal();
+    return true;
+  }
+  if (document.getElementById('rules-modal').classList.contains('show')) {
+    closeRulesModal();
+    return true;
+  }
+  if (document.getElementById('modal').classList.contains('show')) {
+    closeModal();
+    return true;
+  }
+  openMenu();
+  return true;
+}
+
+window.App = {
+  activateFocused: activateFocused,
+  onBack: handleBack
+};
+
+
+document.addEventListener('keydown', function(e) {
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  const k = e.key, c = e.keyCode || e.which;
+  if (k === 'ArrowLeft' || c === 37 || c === 21) {
+    e.preventDefault();
+    const cur = document.querySelector('.f-item.focused');
+    if (cur && cur.id === 'wd-0') {
+      const target = document.getElementById('w-close');
+      if (target && target.offsetParent !== null) { setFocus(target); return; }
+    }
+    moveFocus(-1, 0); return;
+  }
+  if (k === 'ArrowRight' || c === 39 || c === 22) {
+    e.preventDefault();
+    const cur = document.querySelector('.f-item.focused');
+    if (cur && cur.id === 'wd-3') {
+      const target = document.getElementById('w-connect');
+      if (target && target.offsetParent !== null) { setFocus(target); return; }
+    }
+    moveFocus(1, 0); return;
+  }
+  if (k === 'ArrowUp' || c === 38 || c === 19) {
+    e.preventDefault();
+    const cur = document.querySelector('.f-item.focused');
+    if (cur && cur.classList.contains('code-dig')) { stepWDigit(+cur.id.split('-')[1], 1); return; }
+    moveFocus(0, -1); return;
+  }
+  if (k === 'ArrowDown' || c === 40 || c === 20) {
+    e.preventDefault();
+    const cur = document.querySelector('.f-item.focused');
+    if (cur && cur.classList.contains('code-dig')) { stepWDigit(+cur.id.split('-')[1], -1); return; }
+    moveFocus(0, 1); return;
+  }
+  if (k === 'Enter' || k === ' ' || k === 'Select' || k === 'Accept' || k === 'Ok' || c === 13 || c === 32 || c === 23 || c === 66 || c === 160) {
+    e.preventDefault(); activateFocused(); return;
+  }
+  if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack' || c === 27 || c === 8 || c === 4) {
+    e.preventDefault(); handleBack();
+  }
+}, true);
+
+applyUnoTheme();
+updateSoundBtn();
+updatePlayersBtn();
+updateHintsBtn();
+if (!sessionStorage.getItem('xmas_p2p_role')) startNewGame();
+(function () {
+  const sp = new URLSearchParams(window.location.search);
+  const wm = sp.get('wifi'), wc = sp.get('code');
+  if (wm === 'host' && wc) {
+    openWifiModal();
+    startWifiHost(wc);
+  } else if (wm === 'guest' && wc) {
+    wDigits = wc.split('').map(Number);
+    openWifiModal();
+    showJoinWifi();
+    connectWifiGuest();
+  }
+
+})();
+</script>
+<script>
+(function () {
+  var layer = document.getElementById('penguin-ice-layer');
+  if (!layer) return;
+
+  var W = window.innerWidth || 1280;
+  var H = window.innerHeight || 720;
+  function onResize() {
+    W = window.innerWidth || 1280;
+    H = window.innerHeight || 720;
+  }
+  window.addEventListener('resize', onResize);
+
+  function getRinkBounds() {
+    var imgAspect = 16 / 9;
+    var viewAspect = W / H;
+    var bgW, bgH;
+    if (viewAspect > imgAspect) {
+      bgW = W;
+      bgH = W / imgAspect;
+    } else {
+      bgH = H;
+      bgW = H * imgAspect;
+    }
+    var bgX = (W - bgW) / 2;
+    var bgY = (H - bgH) / 2;
+    return {
+      cx: bgX + 0.512 * bgW,
+      safeCy: bgY + 0.692 * bgH,
+      safeRx: 0.245 * bgW,
+      safeRy: 0.132 * bgH
+    };
+  }
+
+  var GEAR = [
+    { hat: 'santa',    scarf: '#e51c24', scarf2: '#ffffff' },
+    { hat: 'elf',      scarf: '#1ea845', scarf2: '#ffe124' },
+    { hat: 'beanie',   scarf: '#1c7ed6', scarf2: '#ffffff' },
+    { hat: 'santa',    scarf: '#1ea845', scarf2: '#ffffff' },
+    { hat: 'earmuffs', scarf: '#e51c24', scarf2: '#ffe124' },
+    { hat: 'elf',      scarf: '#d32f2f', scarf2: '#1ea845' }
+  ];
+
+  function renderPenguinSpriteUrl(gear) {
+    var c = document.createElement('canvas');
+    c.width = 80;
+    c.height = 88;
+    var ctx = c.getContext('2d');
+    if (!ctx) return '';
+    ctx.translate(40, 76);
+
+    // Shadow on ice
+    ctx.fillStyle = 'rgba(10, 45, 80, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 3, 14, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Skates
+    ctx.strokeStyle = '#d8e9f8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-7, 2); ctx.lineTo(8, 2);
+    ctx.moveTo(-3, 0); ctx.lineTo(-3, 2);
+    ctx.moveTo(4, 0); ctx.lineTo(4, 2);
+    ctx.stroke();
+
+    // Body
+    ctx.fillStyle = '#1b2230';
+    ctx.beginPath();
+    ctx.ellipse(0, -14, 14, 17, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Belly
+    ctx.fillStyle = '#f8fbff';
+    ctx.beginPath();
+    ctx.ellipse(3, -13, 9.5, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Back flipper
+    ctx.fillStyle = '#1b2230';
+    ctx.beginPath();
+    ctx.ellipse(-10, -14, 4, 9, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = '#1b2230';
+    ctx.beginPath();
+    ctx.arc(1, -31, 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Face patch
+    ctx.fillStyle = '#f8fbff';
+    ctx.beginPath();
+    ctx.arc(4, -30, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cheek + eye
+    ctx.fillStyle = '#ff8a9e';
+    ctx.beginPath();
+    ctx.arc(5, -27.5, 2.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#111';
+    ctx.beginPath();
+    ctx.arc(6.5, -31.5, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(7, -32, 0.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Beak
+    ctx.fillStyle = '#ff8c1a';
+    ctx.beginPath();
+    ctx.moveTo(10, -31);
+    ctx.lineTo(17, -28.5);
+    ctx.lineTo(10, -26.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Trailing scarf
+    ctx.strokeStyle = gear.scarf;
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-6, -21);
+    ctx.quadraticCurveTo(-15, -19, -22, -15);
+    ctx.stroke();
+    ctx.fillStyle = gear.scarf;
+    ctx.fillRect(-9, -23, 19, 5);
+
+    // Front flipper
+    ctx.fillStyle = '#1b2230';
+    ctx.beginPath();
+    ctx.ellipse(4, -14, 3.6, 8.8, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Christmas headgear
+    if (gear.hat === 'santa') {
+      ctx.fillStyle = '#e51c24';
+      ctx.beginPath();
+      ctx.moveTo(-9, -38);
+      ctx.quadraticCurveTo(0, -56, -12, -48);
+      ctx.lineTo(10, -38);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-10, -41, 21, 5);
+      ctx.beginPath();
+      ctx.arc(-12, -48, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (gear.hat === 'elf') {
+      ctx.fillStyle = '#1ea845';
+      ctx.beginPath();
+      ctx.moveTo(-9, -38);
+      ctx.lineTo(-4, -54);
+      ctx.lineTo(10, -38);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#e51c24';
+      ctx.fillRect(-10, -41, 21, 5);
+      ctx.fillStyle = '#ffe124';
+      ctx.beginPath();
+      ctx.arc(-4, -54, 3, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (gear.hat === 'beanie') {
+      ctx.fillStyle = gear.scarf;
+      ctx.beginPath();
+      ctx.arc(1, -39, 10, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-9.5, -41, 21, 4.5);
+      ctx.beginPath();
+      ctx.arc(1, -50, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (gear.hat === 'earmuffs') {
+      ctx.strokeStyle = '#e51c24';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(1, -32, 11.5, Math.PI * 1.05, -0.05);
+      ctx.stroke();
+      ctx.fillStyle = '#1ea845';
+      ctx.beginPath();
+      ctx.arc(-9.5, -31, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return c.toDataURL('image/png');
+  }
+
+  var penguins = [];
+  for (var i = 0; i < 6; i++) {
+    var cw = (i % 2 === 0) ? 1 : -1;
+    var img = document.createElement('img');
+    img.className = 'penguin-sprite';
+    img.alt = '';
+    img.src = renderPenguinSpriteUrl(GEAR[i % GEAR.length]);
+    layer.appendChild(img);
+    penguins.push({
+      el: img,
+      angle: (i / 6) * Math.PI * 2,
+      angSpeed: (0.28 + (i % 3) * 0.08) * cw,
+      orbitRx: 0.42 + (i % 3) * 0.24,
+      orbitRy: 0.38 + ((i + 1) % 3) * 0.25,
+      wobbleFreq: 1.4 + (i % 2) * 0.6,
+      wobbleAmp: 0.07,
+      baseScale: 0.56 + (i % 3) * 0.06,
+      phase: i * 1.1,
+      lastX: null,
+      dir: 1
+    });
+  }
+
+  var last = performance.now();
+  function anyModalOpen() {
+    return !!document.querySelector('#modal.show,#rules-modal.show,#guide-modal.show,#wifi-modal.show,#pass-modal.show,#p2p-profiles-modal.open');
+  }
+  function tick(now) {
+    requestAnimationFrame(tick);
+    if (document.hidden || anyModalOpen()) { last = now; return; }
+    var minStep = window.__IS_TV ? 48 : 32;
+    if (now - last < minStep) return;
+    var dt = Math.min(0.08, (now - last) / 1000);
+    last = now;
+    var t = now / 1000;
+    var rink = getRinkBounds();
+
+    for (var i = 0; i < penguins.length; i++) {
+      var p = penguins[i];
+      p.angle += p.angSpeed * dt;
+      var radMod = 1 + Math.sin(t * p.wobbleFreq + p.phase) * p.wobbleAmp;
+      var nx = Math.cos(p.angle) * p.orbitRx * radMod;
+      var ny = Math.sin(p.angle) * p.orbitRy * radMod;
+      var mag = Math.sqrt(nx * nx + ny * ny);
+      if (mag > 0.96) {
+        nx = (nx / mag) * 0.96;
+        ny = (ny / mag) * 0.96;
+      }
+      var px = rink.cx + nx * rink.safeRx;
+      var py = rink.safeCy + ny * rink.safeRy;
+      if (p.lastX !== null && Math.abs(px - p.lastX) > 0.08) {
+        p.dir = px >= p.lastX ? 1 : -1;
+      }
+      p.lastX = px;
+      var sc = p.baseScale * (0.88 + (ny + 1) * 0.14);
+      var bob = Math.abs(Math.sin(t * 3.2 + p.phase)) * -2;
+      p.el.style.transform = 'translate3d(' + (px - 40).toFixed(1) + 'px,' + (py - 80 + bob).toFixed(1) + 'px,0) scale(' + (p.dir * sc).toFixed(2) + ',' + sc.toFixed(2) + ')';
+      var zi = Math.round(py);
+      if (p.lastZ !== zi) { p.lastZ = zi; p.el.style.zIndex = String(zi); }
+    }
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+
+<script>
+// ================= Color Cards P2P MULTIPLAYER (WebRTC / PeerJS) =================
+(function () {
+  var STUN_CFG = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' }
+    ]
+  };
+  var PEERJS_CDNS = [
+    'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+    'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'
+  ];
+  var wDigits = [0, 0, 0, 0];
+  var hostPeer = null;
+  var guestPeer = null;
+  var guestConn = null;
+  var hostGuests = [];
+  var roomCode = '';
+
+  function loadPeerJS(cb) {
+    if (window.Peer) { cb(null); return; }
+    var i = 0;
+    function next() {
+      if (i >= PEERJS_CDNS.length) { cb(new Error('PeerJS load failed')); return; }
+      var s = document.createElement('script');
+      s.src = PEERJS_CDNS[i++];
+      s.async = true;
+      s.onload = function () { cb(null); };
+      s.onerror = next;
+      document.head.appendChild(s);
+    }
+    next();
+  }
+
+  function cleanupPeers() {
+    hostGuests.forEach(function (g) { try { g.conn.close(); } catch (e) {} });
+    hostGuests = [];
+    if (hostPeer) { try { hostPeer.destroy(); } catch (e) {} hostPeer = null; }
+    if (guestConn) { try { guestConn.close(); } catch (e) {} guestConn = null; }
+    if (guestPeer) { try { guestPeer.destroy(); } catch (e) {} guestPeer = null; }
+  }
+
+  function setStatus(txt) {
+    var el = document.getElementById('w-status');
+    if (el) el.textContent = txt;
+  }
+
+  function resetWifiUI() {
+    document.getElementById('w-join-box').style.display = 'none';
+    document.getElementById('w-start').style.display = 'none';
+    document.getElementById('w-connect').style.display = 'none';
+    document.getElementById('w-host').style.display = 'inline-block';
+    document.getElementById('w-join-open').style.display = 'inline-block';
+    setStatus('Play on separate TVs, phones, or tablets using a 4-digit Room Code.');
+  }
+
+  window.openWifiModal = function () {
+    document.getElementById('modal').classList.remove('show');
+    resetWifiUI();
+    document.getElementById('wifi-modal').classList.add('show');
+    setFocus(document.getElementById('w-host'));
+  };
+
+  window.closeWifiModal = function () {
+    document.getElementById('wifi-modal').classList.remove('show');
+    openMenu();
+    var mWifi = document.getElementById('m-wifi');
+    if (mWifi) setFocus(mWifi);
+  };
+
+  window.stepWDigit = function (i, delta) {
+    wDigits[i] = (wDigits[i] + (delta || 1) + 10) % 10;
+    var b = document.getElementById('wd-' + i);
+    if (b) b.textContent = String(wDigits[i]);
+  };
+
+  window.showJoinWifi = function () {
+    cleanupPeers();
+    wifiMode = 'off';
+    document.getElementById('w-host').style.display = 'none';
+    document.getElementById('w-join-open').style.display = 'none';
+    document.getElementById('w-join-box').style.display = 'block';
+    document.getElementById('w-connect').style.display = 'inline-block';
+    setStatus('Up/Down changes each digit. Press Right past the 4th digit to reach Connect.');
+    setFocus(document.getElementById('wd-0'));
+  };
+
+  window.startWifiHost = function () {
+    cleanupPeers();
+    wifiMode = 'host';
+    wifiSeat = 0;
+    document.getElementById('w-host').style.display = 'none';
+    document.getElementById('w-join-open').style.display = 'none';
+    roomCode = String(1000 + Math.floor(Math.random() * 9000));
+    setStatus('Creating Room ' + roomCode + '...');
+
+    loadPeerJS(function (err) {
+      if (err || !window.Peer) {
+        setStatus('Offline: Internet connection required for P2P.');
+        return;
+      }
+      hostPeer = new window.Peer('uno-room-' + roomCode, { config: STUN_CFG, debug: 1 });
+      hostPeer.on('open', function () {
+        setStatus('Room Code: ' + roomCode + ' • Connected: 1/4 (You). Waiting for friends...');
+        document.getElementById('w-start').style.display = 'inline-block';
+        setFocus(document.getElementById('w-start'));
+      });
+      hostPeer.on('connection', function (conn) {
+        if (hostGuests.length >= 3) { conn.close(); return; }
+        var usedSeats = hostGuests.map(function (g) { return g.seat; });
+        var seat = [1, 2, 3].find(function (s) { return usedSeats.indexOf(s) < 0; });
+        if (!seat) { conn.close(); return; }
+        var entry = { seat: seat, conn: conn };
+        hostGuests.push(entry);
+
+        conn.on('open', function () {
+          conn.send({ type: 'uno_welcome', seat: seat, roomCode: roomCode });
+          setStatus('Room Code: ' + roomCode + ' • Connected: ' + (1 + hostGuests.length) + '/4 players ready!');
+          if (!document.getElementById('wifi-modal').classList.contains('show')) {
+            broadcastUnoState();
+          }
+        });
+
+        conn.on('data', function (msg) {
+          if (!msg || msg.type !== 'uno_act') return;
+          if (msg.action === 'play' && turn === seat && hands[seat] && hands[seat][msg.idx] && canPlay(hands[seat][msg.idx])) {
+            playCard(seat, msg.idx, msg.wildCol || null);
+          } else if (msg.action === 'draw' && turn === seat) {
+            humanDraw(seat);
+          } else if (msg.action === 'wild' && waitingWild && wildPlayer === seat) {
+            pickWild(msg.col, seat);
+          } else if (msg.action === 'uno' && turn === seat) {
+            pressUno(seat);
+          }
+        });
+
+        function onDrop() {
+          hostGuests = hostGuests.filter(function (g) { return g !== entry; });
+          setStatus('Room Code: ' + roomCode + ' • Connected: ' + (1 + hostGuests.length) + '/4');
+        }
+        conn.on('close', onDrop);
+        conn.on('error', onDrop);
+      });
+      hostPeer.on('error', function () {
+        setStatus('Could not open Room ' + roomCode + '. Try again.');
+      });
+    });
+  };
+
+  window.launchWifiMatch = function () {
+    wifiMode = 'host';
+    wifiSeat = 0;
+    humanCount = 1 + hostGuests.length;
+    document.getElementById('wifi-modal').classList.remove('show');
+    startNewGame();
+    broadcastUnoState();
+  };
+
+  window.broadcastUnoState = function () {
+    if (wifiMode !== 'host' || !hostGuests.length) return;
+    var topCard = discard.length ? discard[discard.length - 1] : null;
+    var counts = hands.map(function (h) { return h.length; });
+    hostGuests.forEach(function (g) {
+      if (!g.conn || !g.conn.open) return;
+      g.conn.send({
+        type: 'uno_state',
+        seat: g.seat,
+        myHand: hands[g.seat] || [],
+        counts: counts,
+        topCard: topCard,
+        activeColor: activeColor,
+        dir: dir,
+        turn: turn,
+        pendingDraw: pendingDraw,
+        flipDark: flipDark,
+        unoCalled: unoCalled,
+        waitingWild: waitingWild,
+        wildPlayer: wildPlayer,
+        gameOver: gameOver,
+        names: NAMES,
+        profiles: (window.XmasProfiles ? window.XmasProfiles.getAll() : null),
+        humanCount: humanCount,
+        unoMode: unoCfg.mode,
+        eliminated: eliminated,
+        switchEvent: lastSwitchEvent
+      });
+    });
+  };
+
+  window.unoSendGuest = function (payload) {
+    if (guestConn && guestConn.open) guestConn.send(payload);
+  };
+
+  window.connectWifiGuest = function () {
+    cleanupPeers();
+    var code = wDigits.join('');
+    setStatus('Connecting to Room ' + code + '...');
+
+    loadPeerJS(function (err) {
+      if (err || !window.Peer) {
+        setStatus('Offline: Internet connection required for P2P.');
+        return;
+      }
+      guestPeer = new window.Peer({ config: STUN_CFG, debug: 1 });
+      guestPeer.on('open', function () {
+        guestConn = guestPeer.connect('uno-room-' + code, { reliable: true });
+        guestConn.on('open', function () {
+          setStatus('Connected to Room ' + code + '! Assigning seat...');
+        });
+        guestConn.on('data', function (msg) {
+          if (!msg) return;
+          if (msg.type === 'uno_welcome') {
+            wifiMode = 'guest';
+            wifiSeat = msg.seat;
+            activeHuman = msg.seat;
+            setStatus('Joined as Player ' + (msg.seat + 1) + '! Waiting for Host to press Start Game...');
+          } else if (msg.type === 'uno_state') {
+            document.getElementById('wifi-modal').classList.remove('show');
+            document.getElementById('modal').classList.remove('show');
+            wifiMode = 'guest';
+            wifiSeat = msg.seat;
+            activeHuman = msg.seat;
+            humanCount = msg.humanCount;
+            NAMES = msg.names;
+            if (msg.profiles) { remoteUnoProfiles = msg.profiles; applyPodAvatars(msg.profiles); }
+            hands = [0, 1, 2, 3].map(function (i) {
+              if (i === msg.seat) return msg.myHand || [];
+              return new Array(msg.counts[i] || 0).fill({ color: 'wild', value: '' });
+            });
+            discard = msg.topCard ? [msg.topCard] : [];
+            activeColor = msg.activeColor;
+            dir = msg.dir;
+            turn = msg.turn;
+            pendingDraw = msg.pendingDraw;
+            flipDark = !!msg.flipDark;
+            unoCalled = msg.unoCalled;
+            waitingWild = msg.waitingWild;
+            wildPlayer = msg.wildPlayer;
+            gameOver = msg.gameOver;
+            if (msg.unoMode) unoCfg.mode = msg.unoMode;
+            eliminated = msg.eliminated;
+            renderAll();
+            if (msg.switchEvent && msg.switchEvent.seq > lastSeenSwitchSeq) {
+              var ev = msg.switchEvent;
+              lastSeenSwitchSeq = ev.seq;
+              if (ev.kind === 'swap') animateHandSwap(ev.a, ev.b, ev.text, null, true);
+              else if (ev.kind === 'rotate') animateHandRotate(ev.alive || [0,1,2,3], ev.dir || 1, ev.text, null, true);
+              else if (ev.kind === 'flip') animateDeckFlip(ev.dark, ev.text, true);
+            }
+            if (waitingWild && wildPlayer === wifiSeat) {
+              updateWildModalColors();
+              document.getElementById('wild-modal').classList.add('show');
+              setFocus(document.getElementById('w-' + COLORS[0]));
+            } else {
+              document.getElementById('wild-modal').classList.remove('show');
+            }
+          }
+        });
+        guestConn.on('close', function () {
+          toast('Disconnected from Host');
+        });
+      });
+      guestPeer.on('error', function () {
+        setStatus('Room ' + code + ' not found. Check the code on the Host screen.');
+      });
+    });
+  };
+
+  // Auto-handoff from Choosing Screen P2P Lobby
+  (function autoP2PHandoff() {
+    var role = '', code = '', cnt = 1;
+    try {
+      role = sessionStorage.getItem('xmas_p2p_role') || '';
+      code = sessionStorage.getItem('xmas_p2p_room') || '';
+      cnt = parseInt(sessionStorage.getItem('xmas_p2p_count') || '1', 10) || 1;
+    } catch (e) {}
+    if (!/^[0-9]{4}$/.test(code)) return;
+
+    if (role === 'host') {
+      roomCode = code;
+      wifiMode = 'host';
+      wifiSeat = 0;
+      humanCount = Math.max(1, Math.min(4, cnt));
+      syncNames();
+      var started = false;
+      var startTimer = null;
+      function beginMatch() {
+        if (started) return;
+        started = true;
+        clearTimeout(startTimer);
+        humanCount = Math.max(1 + hostGuests.length, cnt, 1);
+        syncNames();
+        startNewGame();
+        broadcastUnoState();
+        toast('Multiplayer Color Cards started (' + (1 + hostGuests.length) + ' connected)!');
+      }
+      toast('Hosting Color Cards Room ' + code + ' — waiting for players...');
+      function openHostPeer() {
+        loadPeerJS(function (err) {
+          if (err || !window.Peer) { toast('Offline: P2P unavailable'); return; }
+          if (hostPeer) { try { hostPeer.destroy(); } catch (e) {} }
+          hostPeer = new window.Peer('uno-room-' + code, { config: STUN_CFG, debug: 1 });
+          hostPeer.on('open', function () {
+            startTimer = setTimeout(beginMatch, 8000);
+          });
+          hostPeer.on('connection', function (conn) {
+            if (hostGuests.length >= 3) { conn.close(); return; }
+            var used = hostGuests.map(function (g) { return g.seat; });
+            var seat = [1, 2, 3].find(function (s) { return used.indexOf(s) < 0; });
+            if (!seat) { conn.close(); return; }
+            var entry = { seat: seat, conn: conn };
+            hostGuests.push(entry);
+            conn.on('open', function () {
+              conn.send({ type: 'uno_welcome', seat: seat, roomCode: code });
+              if (!started && 1 + hostGuests.length >= cnt) {
+                beginMatch();
+              } else if (started) {
+                if (humanCount < 1 + hostGuests.length) {
+                  humanCount = 1 + hostGuests.length;
+                  syncNames();
+                }
+                broadcastUnoState();
+              }
+            });
+            conn.on('data', function (msg) {
+              if (!msg || msg.type !== 'uno_act') return;
+              if (msg.action === 'play' && turn === seat && hands[seat] && hands[seat][msg.idx] && canPlay(hands[seat][msg.idx])) {
+                playCard(seat, msg.idx, msg.wildCol || null);
+              } else if (msg.action === 'draw' && turn === seat) {
+                humanDraw(seat);
+              } else if (msg.action === 'wild' && waitingWild && wildPlayer === seat) {
+                pickWild(msg.col, seat);
+              } else if (msg.action === 'uno' && turn === seat) {
+                pressUno(seat);
+              }
+            });
+          });
+          hostPeer.on('error', function (err2) {
+            if (err2 && err2.type === 'unavailable-id') {
+              setTimeout(openHostPeer, 1000);
+            }
+          });
+        });
+      }
+      openHostPeer();
+    } else if (role === 'guest') {
+      clearTimeout(turnTimer);
+      clearTimeout(aiTimer);
+      wifiMode = 'guest';
+      waitingModal = true;
+      toast('Joining Color Cards Room ' + code + ' — waiting for Host...');
+      var tries = 0;
+      var joined = false;
+      function tryJoin() {
+        if (joined) return;
+        tries++;
+        for (var i = 0; i < 4; i++) wDigits[i] = parseInt(code[i], 10) || 0;
+        loadPeerJS(function (err) {
+          if (err || !window.Peer) return;
+          if (guestPeer) { try { guestPeer.destroy(); } catch (e) {} }
+          guestPeer = new window.Peer({ config: STUN_CFG, debug: 1 });
+          guestPeer.on('open', function () {
+            guestConn = guestPeer.connect('uno-room-' + code, { reliable: true });
+            guestConn.on('data', function (msg) {
+              if (!msg) return;
+              if (msg.type === 'uno_welcome') {
+                joined = true;
+                wifiMode = 'guest';
+                wifiSeat = msg.seat;
+                activeHuman = msg.seat;
+                toast('Connected as Player ' + (msg.seat + 1) + '! Dealing...');
+              } else if (msg.type === 'uno_state') {
+                joined = true;
+                clearTimeout(turnTimer);
+                clearTimeout(aiTimer);
+                waitingModal = false;
+                document.getElementById('wifi-modal').classList.remove('show');
+                document.getElementById('modal').classList.remove('show');
+                wifiMode = 'guest';
+                wifiSeat = msg.seat;
+                activeHuman = msg.seat;
+                humanCount = msg.humanCount;
+                NAMES = msg.names;
+                if (msg.profiles) { remoteUnoProfiles = msg.profiles; applyPodAvatars(msg.profiles); }
+                hands = [0, 1, 2, 3].map(function (i) {
+                  if (i === msg.seat) return msg.myHand || [];
+                  return new Array(msg.counts[i] || 0).fill({ color: 'wild', value: '' });
+                });
+                discard = msg.topCard ? [msg.topCard] : [];
+                activeColor = msg.activeColor;
+                dir = msg.dir;
+                turn = msg.turn;
+                pendingDraw = msg.pendingDraw;
+                flipDark = !!msg.flipDark;
+                unoCalled = msg.unoCalled;
+                waitingWild = msg.waitingWild;
+                wildPlayer = msg.wildPlayer;
+                gameOver = msg.gameOver;
+                if (msg.unoMode) unoCfg.mode = msg.unoMode;
+                eliminated = msg.eliminated;
+                renderAll();
+                if (msg.switchEvent && msg.switchEvent.seq > lastSeenSwitchSeq) {
+                  var ev2 = msg.switchEvent;
+                  lastSeenSwitchSeq = ev2.seq;
+                  if (ev2.kind === 'swap') animateHandSwap(ev2.a, ev2.b, ev2.text, null, true);
+                  else if (ev2.kind === 'rotate') animateHandRotate(ev2.alive || [0,1,2,3], ev2.dir || 1, ev2.text, null, true);
+                  else if (ev2.kind === 'flip') animateDeckFlip(ev2.dark, ev2.text, true);
+                }
+                if (waitingWild && wildPlayer === wifiSeat) {
+                  updateWildModalColors();
+                  document.getElementById('wild-modal').classList.add('show');
+                  setFocus(document.getElementById('w-' + COLORS[0]));
+                } else {
+                  document.getElementById('wild-modal').classList.remove('show');
+                }
+              }
+            });
+          });
+          guestPeer.on('error', function () {
+            if (!joined && tries < 20) setTimeout(tryJoin, 800);
+          });
+        });
+      }
+      setTimeout(tryJoin, 400);
+    }
+  })();
+})();
+</script>
+<script src="p2p-tv-host.js"></script></body>
+</html>

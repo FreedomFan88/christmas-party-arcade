@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script src="xnet.js"></script><script src="xmas-buttons.js"></script><script src="xmas-ambient.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Christmas Chain</title>
+<style>
+  *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#071426;font-family:'Segoe UI',system-ui,sans-serif;color:#fff;}
+  #viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:url('xmas_bg.jpg') center/cover no-repeat,#040d1a;}
+  #stage{position:relative;flex-shrink:0;width:1280px;height:720px;overflow:hidden;transform-origin:center center;background:url('xmas_bg.jpg') center/cover no-repeat,#0a1e38;}
+  #stage::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(7,22,42,0.42),rgba(4,12,26,0.78));pointer-events:none;z-index:0;}
+  #snow{position:absolute;inset:0;pointer-events:none;z-index:1;}
+  .screen{position:absolute;inset:0;display:none;z-index:2;}
+  .screen.active{display:flex;}
+
+  /* SETUP SCREEN */
+  #scr-setup{flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;}
+  .card-panel{background:linear-gradient(180deg,rgba(12,34,62,0.92),rgba(7,20,40,0.96));border:2px solid rgba(255,215,110,0.45);border-radius:22px;padding:24px 32px;box-shadow:0 18px 50px rgba(0,0,0,0.65),inset 0 1px 0 rgba(255,255,255,0.18);}
+  .title-h{margin:0 0 6px;font-size:40px;font-weight:900;letter-spacing:1.5px;text-align:center;color:#ffe680;text-shadow:0 3px 12px rgba(0,0,0,0.7);}
+  .sub-p{margin:0 0 18px;text-align:center;color:#cde8ff;font-size:16px;}
+  .setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;width:720px;}
+  .opt-row{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:10px 14px;}
+  .opt-lbl{font-weight:700;font-size:16px;color:#e6f4ff;}
+  .btn{border:2px solid rgba(255,255,255,0.28);border-radius:12px;padding:10px 18px;font-size:16px;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(180deg,#1a4878,#0f2d4f);transition:transform 0.12s,box-shadow 0.12s,border-color 0.12s;}
+  .btn-gold{background:linear-gradient(180deg,#e53935,#9e1b1b);border-color:#ffd54f;color:#fff;}
+  .btn-green{background:linear-gradient(180deg,#2e7d32,#184d1b);border-color:#81c784;color:#fff;}
+  .f-item.focused,.f-item:focus{outline:none !important;border-color:#ffe76b !important;box-shadow:0 0 0 3px #ffe76b,0 0 16px rgba(255,231,107,0.85) !important;transform:none !important;}
+  .setup-actions{display:flex;gap:16px;justify-content:center;margin-top:20px;}
+
+  /* GAME SCREEN (Festive Christmas Chain Redesign) */
+  #scr-game{flex-direction:row;align-items:stretch;padding:10px 14px;gap:12px;}
+  .left-col{width:288px;display:flex;flex-direction:column;gap:8px;z-index:3;position:relative;}
+  .seq-candy-box{position:relative;border-radius:18px;padding:5px;background:repeating-linear-gradient(-45deg,#e51c24 0 11px,#ffffff 11px 22px);box-shadow:0 10px 24px rgba(0,0,0,0.55);}
+  .seq-candy-box::before{content:'';position:absolute;top:-5px;left:16px;right:16px;height:9px;background:linear-gradient(180deg,#ffffff,#dff2ff);border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.28);z-index:2;pointer-events:none;}
+  .seq-candy-inner{background:linear-gradient(180deg,rgba(14,32,68,0.95),rgba(8,18,42,0.98));border-radius:14px;padding:10px 10px 8px;}
+  .seq-banner{background:linear-gradient(180deg,#e52431,#9c0e19);border:2.5px solid #ffd54f;border-radius:14px;padding:6px 10px;margin:-4px 0 8px;text-align:center;font-size:18px;font-weight:900;color:#ffe680;text-shadow:0 2px 4px rgba(0,0,0,0.6);box-shadow:0 4px 12px rgba(0,0,0,0.45);letter-spacing:0.6px;}
+  .p-row{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:12px;margin-bottom:5px;background:linear-gradient(180deg,rgba(255,255,255,0.11),rgba(255,255,255,0.04));border:2px solid rgba(255,255,255,0.18);}
+  .p-row.active{border-color:#ffe76b;background:linear-gradient(180deg,rgba(255,231,107,0.24),rgba(255,215,110,0.08));box-shadow:0 0 14px rgba(255,231,107,0.38);}
+  .p-dot{width:18px;height:18px;border-radius:50%;border:2px solid #fff;display:inline-block;margin-right:8px;vertical-align:middle;box-shadow:0 2px 5px rgba(0,0,0,0.4);}
+  .p-name{font-weight:900;font-size:15px;}
+  .p-seq{font-weight:900;font-size:14.5px;color:#ffe680;}
+  .seq-goal-pill{background:linear-gradient(180deg,#1a4878,#0f2d4f);border:1.5px solid rgba(180,225,255,0.45);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:800;color:#e6f4ff;text-align:center;margin-top:4px;}
+  .toast-box{position:relative;background:linear-gradient(180deg,#1b7de0,#0b4494);border:2.5px solid #9bd4ff;border-radius:14px;padding:9px 12px;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:900;color:#fff;line-height:1.25;box-shadow:0 6px 16px rgba(15,100,220,0.45),inset 0 2px 0 rgba(255,255,255,0.4);}
+  .toast-box::before{content:'';position:absolute;top:-4px;left:14px;right:14px;height:7px;background:linear-gradient(180deg,#fff,#dff2ff);border-radius:10px;pointer-events:none;}
+  .seq-legend-box{background:linear-gradient(180deg,rgba(12,26,56,0.94),rgba(6,14,34,0.98));border:2px solid #ffd54f;border-radius:14px;padding:8px 11px;font-size:12.5px;color:#e6f4ff;line-height:1.45;box-shadow:0 6px 16px rgba(0,0,0,0.45);}
+  .ctrl-col{display:flex;flex-direction:column;gap:7px;z-index:3;}
+  #btn-game-menu{border-radius:999px !important;background:linear-gradient(180deg,#ff5a5f 0%,#d31a24 58%,#8d0b12 100%) !important;border:2.5px solid #ffd5d5 !important;color:#fff !important;font-weight:900 !important;padding:10px 14px !important;font-size:16px !important;box-shadow:0 6px 16px rgba(211,26,36,0.45),inset 0 2px 0 rgba(255,255,255,0.5) !important;}
+  #btn-cancel-sel{border-radius:999px !important;padding:8px 12px !important;font-size:14px !important;}
+  .seq-snowman-decor{position:absolute;bottom:-6px;left:4px;width:168px;height:136px;pointer-events:none;z-index:1;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.45));}
+
+  /* 10x10 SEQUENCE BOARD (Candy-cane Frame + String Lights) */
+  .board-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;z-index:3;}
+  .board-frame{position:relative;border-radius:20px;padding:9px;background:repeating-linear-gradient(-45deg,#e51c24 0 12px,#ffffff 12px 24px);box-shadow:0 14px 40px rgba(0,0,0,0.7);}
+  .board-frame::before{content:'';position:absolute;top:-5px;left:22px;right:22px;height:10px;background:linear-gradient(180deg,#fff,#dff2ff);border-radius:12px;pointer-events:none;z-index:2;}
+  .board-lights{position:absolute;top:1px;left:24px;right:24px;display:flex;justify-content:space-between;pointer-events:none;z-index:3;}
+  .board-lights i{width:9px;height:9px;border-radius:50%;display:inline-block;box-shadow:0 0 8px currentColor;}
+  .board{background:linear-gradient(180deg,#123824,#082014);border-radius:13px;padding:5px;display:grid;grid-template-columns:repeat(10,74px);grid-template-rows:repeat(10,50px);gap:4px;}
+  .cell{position:relative;border-radius:8px;background:linear-gradient(180deg,#ffffff,#e8f4fb);border:1.5px solid #2e7d32;box-shadow:inset 0 0 0 1px rgba(180,225,255,0.65);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:2px;color:#0f2e22;font-weight:900;transition:transform 0.1s,box-shadow 0.1s;}
+  .c-emo{position:absolute;top:2px;right:3px;font-size:12px;line-height:1;pointer-events:none;}
+  .cell.red{color:#d31a24;}
+  .cell.black{color:#0e2538;}
+  .cell.corner{background:radial-gradient(circle,#fff3b0,#e0a01c);border-color:#ffe082;color:#8c1212;font-size:24px;box-shadow:inset 0 2px 0 rgba(255,255,255,0.7);}
+  .cell.match{box-shadow:0 0 0 3px #ffe76b;background:linear-gradient(180deg,#fff9d6,#ffe57f);}
+  .cell.target{background:linear-gradient(180deg,#e0f7fa,#80deea) !important;border:2.5px solid #00b0ff !important;box-shadow:0 0 0 3px #4fc3f7 !important;}
+  .cell.focused,.cell:focus{z-index:30 !important;background:linear-gradient(180deg,#fff59d,#ffca28) !important;border:3.5px solid #ff3d00 !important;outline:3px solid #ffe76b !important;outline-offset:1px !important;box-shadow:0 0 0 4px #ffe76b,0 8px 18px rgba(0,0,0,0.75) !important;transform:scale(1.24) !important;}
+  .c-rank{font-size:17px;line-height:1;letter-spacing:-0.5px;}
+  .c-suit{font-size:19px;line-height:1;}
+
+  /* ORNAMENT CHIPS */
+  .chip{position:absolute;inset:4px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.55),inset 0 3px 5px rgba(255,255,255,0.45);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;pointer-events:none;}
+  .chip.p0{background:radial-gradient(circle at 35% 30%,#ff6b6b,#b71c1c);}
+  .chip.p1{background:radial-gradient(circle at 35% 30%,#66bb6a,#1b5e20);}
+  .chip.p2{background:radial-gradient(circle at 35% 30%,#4fc3f7,#0d47a1);}
+  .chip.p3{background:radial-gradient(circle at 35% 30%,#ffd54f,#b26a00);}
+  .chip.locked{border-color:#ffe76b;box-shadow:0 0 0 2px #ffe76b,0 0 12px #ffe76b,inset 0 2px 4px rgba(255,255,255,0.5);}
+
+  /* HAND TRAY (Candy-cane Frame + Frosty Cards) */
+  .hand-tray-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;}
+  .seq-hand-peng{position:absolute;bottom:4px;width:140px;height:100px;pointer-events:none;z-index:5;}
+  #seq-peng-left{left:5px;}
+  #seq-peng-right{right:5px;}
+  html.portrait-mode .seq-hand-peng{display:none;}
+  .hand-bar{display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(180deg,#0f3d23,#082314);border:4px solid #fff;box-shadow:0 0 0 3px #e51c24,0 10px 24px rgba(0,0,0,0.6),inset 0 0 16px rgba(120,255,160,0.2);border-radius:18px;padding:8px 116px;min-height:108px;width:820px;}
+  .h-card{width:68px;height:88px;border-radius:11px;background:linear-gradient(180deg,#ffffff,#dff1ff);border:2.5px solid #63b8ff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;box-shadow:0 5px 12px rgba(0,0,0,0.45),inset 0 0 0 2px rgba(255,255,255,0.85);transition:transform 0.12s,box-shadow 0.12s;}
+  .h-card .hemo{position:absolute;top:3px;right:4px;font-size:14px;line-height:1;pointer-events:none;}
+  .h-card.red{color:#d31a24;}
+  .h-card.black{color:#0e2538;}
+  .h-card .hr{font-size:22px;font-weight:900;line-height:1;}
+  .h-card .hs{font-size:24px;line-height:1;}
+  .h-card .htag{position:absolute;bottom:3px;font-size:8.5px;font-weight:900;letter-spacing:0.3px;color:#fff;background:#1b8c32;padding:1px 5px;border-radius:999px;border:1px solid #fff;}
+  .h-card.dead .htag{background:#7b1fa2;}
+  .h-card.selected{transform:translateY(-14px) scale(1.08) !important;z-index:20 !important;background:linear-gradient(180deg,#e0f7fa,#80deea) !important;border:3.5px solid #00b0ff !important;box-shadow:0 0 0 4px #ffe76b,0 10px 22px rgba(0,0,0,0.6) !important;}
+  .h-card.focused,.h-card:focus{transform:translateY(-16px) scale(1.14) !important;z-index:25 !important;background:linear-gradient(180deg,#fffde7,#ffe082) !important;border:3.5px solid #ff6d00 !important;box-shadow:0 0 0 4px #ffe76b,0 10px 22px rgba(0,0,0,0.65) !important;}
+  .h-card.focused::before{content:"\25BC";position:absolute;top:-22px;left:50%;transform:translateX(-50%);color:#ffe76b;font-size:16px;font-weight:900;text-shadow:0 2px 4px #000;pointer-events:none;}
+
+  /* MODALS */
+  .modal{position:absolute;inset:0;background:rgba(3,10,22,0.84);display:none;align-items:center;justify-content:center;z-index:40;}
+  .modal.open{display:flex;}
+  .modal-card{min-width:460px;max-width:600px;text-align:center;border:2.5px solid #ffd54f !important;border-radius:22px !important;padding:24px 28px !important;box-shadow:0 22px 54px rgba(0,0,0,0.82) !important;}
+#modal-pause .modal-card{min-width:520px;max-width:620px;background:linear-gradient(175deg,#13254a 0%,#091328 100%) !important;}
+#modal-pause .modal-btns{display:flex !important;flex-direction:column;gap:11px;margin-top:12px;}
+#modal-pause .p-sec{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:10px 12px;width:100%;box-sizing:border-box;}
+#modal-pause .p-lbl{font-size:11px;font-weight:900;letter-spacing:0.9px;text-transform:uppercase;color:#ffe47a;text-align:left;margin:0 0 8px 2px;}
+#modal-pause .p-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;}
+#modal-pause .p-row3{display:grid;grid-template-columns:1fr 1.8fr 1fr;gap:8px;width:100%;margin-bottom:8px;}
+#modal-pause .btn{width:100%;margin:0;padding:10px 12px;border-radius:11px;font-size:14.5px;}
+#modal-pause #btn-exit-arcade{background:linear-gradient(180deg,#8e1e2b 0%,#591019 100%);border-color:rgba(255,175,185,0.45);}
+  .modal-btns{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+
+  /* Portrait phone layout (fills 100% of portrait screen; TV landscape 1280x720 untouched) */
+  html.portrait-mode #snow{width:100%;height:100%;}
+  html.portrait-mode #scr-setup{padding-top:44px;}
+  html.portrait-mode #scr-setup .card-panel{width:560px;padding:18px;}
+  html.portrait-mode .setup-grid{grid-template-columns:1fr;width:100%;gap:10px;}
+  html.portrait-mode #scr-game{flex-direction:column !important;padding:44px 10px 14px !important;gap:8px !important;justify-content:space-between;align-items:center;}
+  html.portrait-mode .left-col{width:576px !important;display:grid !important;grid-template-columns:1.2fr 1fr;gap:8px;align-items:stretch;}
+  html.portrait-mode .seq-candy-box{grid-column:1 / -1;}
+  html.portrait-mode .seq-candy-inner{padding:8px 10px;}
+  html.portrait-mode .seq-banner{font-size:16px;padding:4px 8px;margin:-2px 0 6px;}
+  html.portrait-mode .seq-legend-box,html.portrait-mode .seq-snowman-decor{display:none !important;}
+  html.portrait-mode .toast-box{min-height:42px;font-size:14px;padding:6px 10px;}
+  html.portrait-mode .ctrl-col{justify-content:center;}
+  html.portrait-mode .board-wrap{width:576px;flex:0 0 auto;gap:8px;}
+  html.portrait-mode .board-frame{width:576px;height:560px;padding:7px;box-sizing:border-box;}
+  html.portrait-mode .board{width:100%;height:100%;grid-template-columns:repeat(10,1fr) !important;grid-template-rows:repeat(10,1fr) !important;gap:3px;box-sizing:border-box;}
+  html.portrait-mode .c-rank{font-size:15px;}
+  html.portrait-mode .c-suit{font-size:16px;}
+  html.portrait-mode .c-emo{font-size:10px;top:1px;right:2px;}
+  html.portrait-mode .hand-bar{width:576px !important;min-height:106px;padding:8px 10px;gap:6px;flex-wrap:wrap;box-sizing:border-box;}
+  html.portrait-mode .h-card{width:71px;height:90px;}
+  html.portrait-mode .modal-card{min-width:0;width:540px;}
+</style>
+<script src="xmas_music.js"></script>
+
+<style id="xmas-btn-glow-focus">
+button.f-item.focused:not(.opt-row):not(.bgsel):not(.set-row),
+.hud-btn.focused, .m-btn.focused, .win-btn.focused {
+  transform: scale(1.07) !important;
+  filter: drop-shadow(0 0 6px #ffe76b) drop-shadow(0 0 20px rgba(255, 231, 107, 0.96)) !important;
+}
+</style>
+<style id="portrait-vc27">
+html.portrait-mode #scr-setup .setup-grid{grid-template-columns:1fr !important;width:100% !important;}
+html.portrait-mode #scr-setup .setup-grid > .opt-row{grid-column:auto !important;}
+html.portrait-mode #scr-setup .card-panel{width:576px !important;box-sizing:border-box !important;padding:20px 16px !important;}
+html.portrait-mode #scr-setup .sub-p{font-size:18px !important;line-height:1.35 !important;}
+html.portrait-mode #scr-setup .opt-row{min-height:64px !important;}
+html.portrait-mode #scr-setup .opt-lbl{font-size:20px !important;}
+html.portrait-mode #scr-setup .opt-row .btn{min-height:52px !important;min-width:190px !important;font-size:18px !important;}
+html.portrait-mode #scr-setup .setup-actions{display:grid !important;grid-template-columns:1fr 1fr !important;gap:12px !important;width:100% !important;margin-top:14px !important;}
+html.portrait-mode #scr-setup .setup-actions .btn{width:100% !important;min-height:60px !important;font-size:19px !important;margin:0 !important;}
+html.portrait-mode #scr-setup .setup-actions .btn:last-child{grid-column:1 / -1 !important;min-height:68px !important;font-size:23px !important;}
+html.portrait-mode .modal .modal-card{width:576px !important;max-width:576px !important;min-width:0 !important;box-sizing:border-box !important;max-height:94% !important;overflow-y:auto !important;}
+html.portrait-mode .modal .modal-card .btn{min-height:52px !important;font-size:18px !important;}
+html.portrait-mode .modal .modal-card .sub-p{font-size:18px !important;}
+html.portrait-mode #modal-rules .modal-card{font-size:17px !important;}
+html.portrait-mode .score-tbl{font-size:17px !important;}
+</style>
+<style id="portrait-vc28">
+/* pause, rules, win: full-height sheet over the page's own art */
+html.portrait-mode #modal-pause,html.portrait-mode #modal-rules,html.portrait-mode #modal-win{background:linear-gradient(180deg,rgba(3,10,22,.30) 0%,rgba(3,10,22,.62) 60%,rgba(3,10,22,.80) 100%),url('xmas_bg.jpg') center/cover no-repeat !important;align-items:stretch !important;justify-content:center !important;}
+html.portrait-mode #modal-pause .modal-card,html.portrait-mode #modal-rules .modal-card,html.portrait-mode #modal-win .modal-card{background:linear-gradient(180deg,rgba(19,37,74,.80),rgba(9,19,40,.88)) !important;width:auto !important;min-width:0 !important;max-width:none !important;max-height:none !important;box-sizing:border-box !important;display:flex !important;flex-direction:column !important;justify-content:center !important;gap:30px !important;overflow-y:auto !important;margin:84px 16px 40px !important;height:calc(100% - 124px) !important;padding:34px 24px !important;}
+html.portrait-mode #modal-pause .title-h,html.portrait-mode #modal-rules .title-h,html.portrait-mode #modal-win .title-h{font-size:48px !important;line-height:1.15 !important;margin:0 0 6px !important;}
+html.portrait-mode #modal-pause .sub-p,html.portrait-mode #modal-rules .sub-p,html.portrait-mode #modal-win .sub-p{font-size:22px !important;line-height:1.4 !important;}
+html.portrait-mode #modal-pause .modal-btns,html.portrait-mode #modal-rules .modal-btns,html.portrait-mode #modal-win .modal-btns{gap:18px !important;margin-top:10px !important;}
+html.portrait-mode #modal-pause .btn,html.portrait-mode #modal-rules .btn,html.portrait-mode #modal-win .btn{min-height:92px !important;font-size:24px !important;white-space:normal !important;line-height:1.15 !important;}
+html.portrait-mode #modal-pause .p-row2 .btn,html.portrait-mode #modal-pause .p-row3 .btn{font-size:21px !important;padding-left:8px !important;padding-right:8px !important;}
+html.portrait-mode #modal-pause .p-lbl{font-size:18px !important;margin-bottom:10px !important;}
+html.portrait-mode #modal-pause .p-row2,html.portrait-mode #modal-pause .p-row3{gap:12px !important;margin-bottom:12px !important;}
+html.portrait-mode #modal-pause .p-sec{margin-bottom:12px !important;}
+html.portrait-mode #modal-rules .modal-card > div:not(.modal-btns){font-size:23px !important;row-gap:16px !important;column-gap:14px !important;}
+html.portrait-mode #modal-rules .modal-card > div:not(.modal-btns) > div{font-size:23px !important;padding:6px 0 !important;}
+html.portrait-mode #modal-win .score-tbl{font-size:23px !important;}
+html.portrait-mode #modal-win .score-tbl td,html.portrait-mode #modal-win .score-tbl th{padding:12px 8px !important;}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <canvas id="snow" width="1280" height="720"></canvas>
+
+    <!-- SETUP SCREEN -->
+    <section id="scr-setup" class="screen active">
+      <div class="card-panel">
+        <h1 class="title-h">&#10052; CHRISTMAS SEQUENCE &#10052;</h1>
+        <p class="sub-p">Match cards on the 10&times;10 board to build 5-in-a-row ornament sequences! 2-Eyed Jacks = Wild &middot; 1-Eyed Jacks = Remove</p>
+        <div class="setup-grid">
+          <div class="opt-row">
+            <span class="opt-lbl">Total Players</span>
+            <button class="btn f-item" id="opt-total">2 Players</button>
+          </div>
+          <div class="opt-row">
+            <span class="opt-lbl">Human Players</span>
+            <button class="btn f-item" id="opt-humans">1 Human</button>
+          </div>
+          <div class="opt-row">
+            <span class="opt-lbl">Sequences to Win</span>
+            <button class="btn f-item" id="opt-winseq">2 Sequences</button>
+          </div>
+          <div class="opt-row">
+            <span class="opt-lbl">Card Hints</span>
+            <button class="btn f-item" id="opt-hints">Hints: ON</button>
+          </div>
+          <div class="opt-row" style="grid-column:span 2;">
+            <span class="opt-lbl">Holiday Sound Effects</span>
+            <button class="btn f-item" id="opt-sound">Sound: ON</button>
+          </div>
+        </div>
+        <div class="setup-actions">
+          <button class="btn f-item" id="btn-back-arcade">Back to Arcade</button>
+          <button class="btn btn-gold f-item" id="btn-start-seq">START GAME</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="scr-game" class="screen">
+      <div class="left-col">
+        <div class="seq-candy-box">
+          <div class="seq-candy-inner">
+            <div class="seq-banner">CHRISTMAS SEQUENCE</div>
+            <div id="players-hud"></div>
+            <div class="seq-goal-pill" id="goal-hud">First to 2 Sequences wins!</div>
+          </div>
+        </div>
+        <div class="toast-box" id="toast">Select a card from your hand!</div>
+        <div class="seq-legend-box">
+          <div><b style="color:#ffd54f;">J&#9827; / J&#9830; (2-Eyed):</b> Wild — place anywhere</div>
+          <div><b style="color:#ff8a80;">J&#9824; / J&#9829; (1-Eyed):</b> Remove opponent chip</div>
+          <div><b style="color:#ffe124;">&#9733; Corners:</b> Free wild for everyone</div>
+        </div>
+        <div class="ctrl-col">
+          <button class="btn f-item" id="btn-cancel-sel" style="display:none">Cancel Selected Card</button>
+          <button class="btn f-item" id="btn-game-menu">&#9881; Pause / Settings</button>
+        </div>
+      </div>
+      <div class="board-wrap">
+        <div class="board-frame">
+          <div class="board-lights">
+            <i style="color:#ff3b3b;background:#ff3b3b"></i><i style="color:#44e562;background:#44e562"></i>
+            <i style="color:#ffe124;background:#ffe124"></i><i style="color:#3bc4ff;background:#3bc4ff"></i>
+            <i style="color:#ff3b3b;background:#ff3b3b"></i><i style="color:#44e562;background:#44e562"></i>
+            <i style="color:#ffe124;background:#ffe124"></i><i style="color:#3bc4ff;background:#3bc4ff"></i>
+            <i style="color:#ff3b3b;background:#ff3b3b"></i><i style="color:#44e562;background:#44e562"></i>
+            <i style="color:#ffe124;background:#ffe124"></i><i style="color:#3bc4ff;background:#3bc4ff"></i>
+            <i style="color:#ff3b3b;background:#ff3b3b"></i><i style="color:#44e562;background:#44e562"></i>
+            <i style="color:#ffe124;background:#ffe124"></i><i style="color:#3bc4ff;background:#3bc4ff"></i>
+          </div>
+          <div class="board" id="board"></div>
+        </div>
+        <div class="hand-tray-wrap">
+          <canvas class="seq-hand-peng" id="seq-peng-left" width="140" height="100"></canvas>
+          <div class="hand-bar" id="hand"></div>
+          <canvas class="seq-hand-peng" id="seq-peng-right" width="140" height="100"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASS THE REMOTE MODAL -->
+    <div class="modal" id="modal-pass">
+      <div class="card-panel modal-card">
+        <h2 class="title-h" style="font-size:32px;" id="pass-title">Pass the Remote!</h2>
+        <p class="sub-p" id="pass-msg">Hand the remote to Player 2, then press OK when ready.</p>
+        <div class="modal-btns">
+          <button class="btn btn-green f-item" id="btn-pass-ok">I'm Ready!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE MODAL -->
+    <div class="modal" id="modal-pause">
+      <div class="card-panel modal-card">
+        <h2 class="title-h" style="font-size:32px;">PAUSED</h2>
+        <div class="modal-btns">
+          <div class="p-sec">
+            <div class="p-lbl">Match &amp; Display</div>
+            <div class="p-row2" style="margin-bottom:8px;">
+              <button class="btn btn-gold f-item" id="btn-resume">Resume Game</button>
+              <button class="btn f-item" id="btn-new-game">New Game / Setup</button>
+            </div>
+            <button class="btn f-item" id="btn-pause-hints">Hints: ON</button>
+          </div>
+          <div class="p-sec">
+            <div class="p-lbl">Audio &amp; Music</div>
+            <div class="p-row3">
+              <button class="btn f-item" id="btn-music-dn">Vol -</button>
+              <button class="btn f-item" id="btn-music-tog">Music: 80%</button>
+              <button class="btn f-item" id="btn-music-up">Vol +</button>
+            </div>
+            <div class="p-row2">
+              <button class="btn f-item" id="btn-pause-sound">Sound: ON</button>
+              <button class="btn f-item" id="btn-music-next">Next Song (1/38)</button>
+            </div>
+          </div>
+          <button class="btn f-item" id="btn-exit-arcade">Back to Arcade</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WIN MODAL -->
+    <div class="modal" id="modal-win">
+      <div class="card-panel modal-card">
+        <h2 class="title-h" style="font-size:36px;" id="win-title">&#127876; WINNER! &#127876;</h2>
+        <p class="sub-p" id="win-msg">Completed 2 Christmas Chains!</p>
+        <div class="modal-btns">
+          <button class="btn btn-gold f-item" id="btn-win-again">Play Again</button>
+          <button class="btn f-item" id="btn-win-setup">Setup</button>
+          <button class="btn f-item" id="btn-win-arcade">Back to Arcade</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var p2pRole = 'off', p2pSeat = 0, p2pBroadcast = null, p2pSendAct = null;
+  function $(id) { return document.getElementById(id); }
+  function fitStage() {
+    var st = $('stage'), iw = window.innerWidth, ih = window.innerHeight;
+    if (ih > iw) {
+      document.documentElement.classList.add('portrait-mode');
+      var pw = 600, ph = Math.max(820, Math.round(600 * ih / iw));
+      st.style.width = pw + 'px';
+      st.style.height = ph + 'px';
+      var sn = $('snow'); if (sn) { sn.width = pw; sn.height = ph; }
+      st.style.transform = 'scale(' + (iw / pw) + ')';
+    } else {
+      document.documentElement.classList.remove('portrait-mode');
+      st.style.width = '1280px';
+      st.style.height = '720px';
+      var sn = $('snow'); if (sn) { sn.width = 1280; sn.height = 720; }
+      st.style.transform = 'scale(' + (iw / 1280) + ',' + (ih / 720) + ')';
+    }
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  // Falling snow
+  var sctx = $('snow').getContext('2d'), flakes = [];
+  for (var fi = 0; fi < 55; fi++) flakes.push({ x: Math.random() * 1280, y: Math.random() * 720, r: 1.5 + Math.random() * 2.5, v: 0.6 + Math.random() * 1.1, dx: (Math.random() - 0.5) * 0.5 });
+  function tickSnow() {
+    var sw = $('snow').width, sh = $('snow').height; sctx.clearRect(0, 0, sw, sh);
+    sctx.fillStyle = 'rgba(255,255,255,0.75)';
+    sctx.beginPath();
+    flakes.forEach(function (f) {
+      f.y += f.v; f.x += f.dx;
+      if (f.y > sh) { f.y = -5; f.x = Math.random() * sw; }
+      sctx.moveTo(f.x, f.y); sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    });
+    sctx.fill();
+    requestAnimationFrame(tickSnow);
+  }
+  requestAnimationFrame(tickSnow);
+
+  // Audio SFX
+  var actx = null;
+  function beep(freq, dur, type) {
+    if (!cfg.sound) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      var o = actx.createOscillator(), g = actx.createGain();
+      var _ui = !type && (dur || 0.09) <= 0.06; if (_ui) { dur = 0.035; freq = freq * 1.5; }   /* vc23: soft short UI tick */
+      o.type = type || (_ui ? 'triangle' : 'sine'); o.frequency.value = freq;
+      g.gain.setValueAtTime(0.001, actx.currentTime);
+      g.gain.linearRampToValueAtTime(_ui ? 0.05 : 0.14, actx.currentTime + (_ui ? 0.003 : 0.01));
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + (dur || 0.1));
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + (dur || 0.1) + 0.02);
+    } catch (e) {}
+  }
+
+  // Exact 10x10 Chain Board Layout
+  var BOARD = [
+    ['★','6D','7D','8D','9D','10D','QD','KD','AD','★'],
+    ['5D','3H','2H','2S','3S','4S','5S','6S','7S','AC'],
+    ['4D','4H','KD','AD','AC','KC','QC','10C','8S','KC'],
+    ['3D','5H','QD','QH','10H','9H','8H','9C','9S','QC'],
+    ['2D','6H','10D','KH','3H','2H','7H','8C','10S','10C'],
+    ['AS','7H','9D','AH','4H','5H','6H','7C','QS','9C'],
+    ['KS','8H','8D','2C','3C','4C','5C','6C','KS','8C'],
+    ['QS','9H','7D','6D','5D','4D','3D','2D','AS','7C'],
+    ['10S','10H','QH','KH','AH','2C','3C','4C','5C','6C'],
+    ['★','9S','8S','7S','6S','5S','4S','3S','2S','★']
+  ];
+  var SUIT_SYM = { S: '♠', H: '♥', D: '♦', C: '♣' };
+  var P_COLORS = ['Santa Red', 'Elf Green', 'Frost Blue', 'Star Gold'];
+  var P_HEX = ['#e53935', '#43a047', '#1e88e5', '#fbc02d'];
+
+  var cfg = { total: 2, humans: 1, winSeq: 2, hints: true, sound: true };
+  try {
+    var saved = JSON.parse(localStorage.getItem('xmas_seq_cfg') || 'null');
+    if (saved) Object.assign(cfg, saved);
+  } catch (e) {}
+  function saveCfg() { try { localStorage.setItem('xmas_seq_cfg', JSON.stringify(cfg)); } catch (e) {} }
+
+  function renderSetup() {
+    if (cfg.humans > cfg.total) cfg.humans = cfg.total;
+    $('opt-total').textContent = cfg.total + ' Players';
+    $('opt-humans').textContent = cfg.humans + (cfg.humans === 1 ? ' Human' : ' Humans');
+    $('opt-winseq').textContent = cfg.winSeq + (cfg.winSeq === 1 ? ' Chain' : ' Sequences');
+    $('opt-hints').textContent = 'Hints: ' + (cfg.hints ? 'ON' : 'OFF');
+    $('opt-sound').textContent = 'Sound: ' + (cfg.sound ? 'ON' : 'OFF');
+    $('btn-pause-sound').textContent = 'Sound: ' + (cfg.sound ? 'ON' : 'OFF');
+    $('btn-pause-hints').textContent = 'Hints: ' + (cfg.hints ? 'ON' : 'OFF');
+  }
+  $('opt-total').addEventListener('click', function () { beep(520, 0.06); cfg.total = cfg.total === 4 ? 2 : cfg.total + 1; if (cfg.humans > cfg.total) cfg.humans = cfg.total; cfg.winSeq = cfg.total === 2 ? 2 : 1; saveCfg(); renderSetup(); });
+  $('opt-humans').addEventListener('click', function () { beep(520, 0.06); cfg.humans = (cfg.humans % cfg.total) + 1; saveCfg(); renderSetup(); });
+  $('opt-winseq').addEventListener('click', function () { beep(520, 0.06); cfg.winSeq = cfg.winSeq === 2 ? 1 : 2; saveCfg(); renderSetup(); });
+  $('opt-hints').addEventListener('click', function () { beep(520, 0.06); cfg.hints = !cfg.hints; saveCfg(); renderSetup(); });
+  $('opt-sound').addEventListener('click', function () { cfg.sound = !cfg.sound; beep(520, 0.06); saveCfg(); renderSetup(); });
+  $('btn-back-arcade').addEventListener('click', function () { beep(440, 0.06); window.location.href = 'index.html'; });
+  $('btn-start-seq').addEventListener('click', function () { beep(660, 0.1); startMatch(); });
+
+  // Game state
+  var G = null, curScreen = 'setup';
+  function showScreen(s) {
+    curScreen = s;
+    $('scr-setup').classList.toggle('active', s === 'setup');
+    $('scr-game').classList.toggle('active', s === 'game');
+    setTimeout(focusFirst, 25);
+  }
+  function activeModal() {
+    var ids = ['modal-win', 'modal-pause', 'modal-pass'];
+    for (var i = 0; i < ids.length; i++) if ($(ids[i]).classList.contains('open')) return ids[i];
+    return null;
+  }
+  function closeModals() {
+    ['modal-win', 'modal-pause', 'modal-pass'].forEach(function (m) { $(m).classList.remove('open'); });
+  }
+  function focusables() {
+    var m = activeModal(), root = m ? $(m) : $('scr-' + curScreen);
+    if (!root) return [];
+    return Array.prototype.slice.call(root.querySelectorAll('.f-item')).filter(function (el) { return !el.disabled && el.offsetParent !== null; });
+  }
+  function setFocus(el) {
+    document.querySelectorAll('.f-item.focused').forEach(function (x) { x.classList.remove('focused'); });
+    if (el) {
+      el.classList.add('focused');
+      try { el.focus({ preventScroll: true }); } catch (e) {}
+      if (curScreen === 'game' && !activeModal() && el.classList.contains('h-card') && cfg.hints && G && G.selIdx < 0) {
+        highlightCardTargets(el.dataset.card);
+      }
+    }
+  }
+  function focusFirst() {
+    if (curScreen === 'game' && !activeModal() && G && G.selIdx < 0) {
+      var hc = document.querySelector('#hand .h-card');
+      if (hc) { setFocus(hc); return; }
+    }
+    var l = focusables();
+    if (l.length) setFocus(l[0]);
+  }
+  function moveFocus(dx, dy) {
+    var list = focusables(); if (!list.length) return;
+    var cur = document.querySelector('.f-item.focused');
+    if (!cur || list.indexOf(cur) < 0) { setFocus(list[0]); return; }
+
+    // Smart Chain board target navigation when aiming on the board
+    if (curScreen === 'game' && !activeModal() && cur.classList.contains('cell') && cur.classList.contains('target')) {
+      var targets = list.filter(function (el) { return el.classList.contains('target'); });
+      if (targets.length === 2) {
+        var other = targets[0] === cur ? targets[1] : targets[0];
+        beep(480, 0.04); setFocus(other); return;
+      }
+      if (targets.length > 2) {
+        list = targets;
+      }
+    }
+
+    // Smart hand navigation: Left/Right stays & wraps inside #hand; Up jumps to board target if selected
+    if (curScreen === 'game' && !activeModal() && cur.classList.contains('h-card')) {
+      var handCards = list.filter(function (el) { return el.classList.contains('h-card'); });
+      if (dx !== 0 && handCards.length > 1) {
+        var hi = handCards.indexOf(cur);
+        var nhi = (hi + (dx > 0 ? 1 : -1) + handCards.length) % handCards.length;
+        beep(480, 0.04); setFocus(handCards[nhi]); return;
+      }
+      if (dy < 0) {
+        var firstTarget = document.querySelector('#board .cell.target');
+        if (firstTarget) { beep(480, 0.04); setFocus(firstTarget); return; }
+      }
+    }
+
+    var cr = cur.getBoundingClientRect(), cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2, best = null, bs = 1e9;
+    list.forEach(function (el) {
+      if (el === cur) return;
+      var r = el.getBoundingClientRect(), vx = r.left + r.width / 2 - cx, vy = r.top + r.height / 2 - cy;
+      if (dx > 0 && vx <= 8) return; if (dx < 0 && vx >= -8) return;
+      if (dy > 0 && vy <= 8) return; if (dy < 0 && vy >= -8) return;
+      var sc = (dx !== 0 ? Math.abs(vx) : Math.abs(vy)) + (dx !== 0 ? Math.abs(vy) : Math.abs(vx)) * 2.2;
+      if (sc < bs) { bs = sc; best = el; }
+    });
+    if (!best && dy !== 0 && list.length > 1) {
+      var wbs = 1e9;
+      list.forEach(function (el) {
+        if (el === cur) return;
+        var r = el.getBoundingClientRect(), ex = r.left + r.width / 2, ey = r.top + r.height / 2;
+        var sc = (dy > 0 ? ey : -ey) * 1000 + Math.abs(ex - cx);
+        if (sc < wbs) { wbs = sc; best = el; }
+      });
+    }
+    if (!best && dx !== 0 && list.length > 1) {
+      var hbs = 1e9;
+      list.forEach(function (el) {
+        if (el === cur) return;
+        var r = el.getBoundingClientRect(), ex = r.left + r.width / 2, ey = r.top + r.height / 2;
+        var sc = (dx > 0 ? ex : -ex) * 1000 + Math.abs(ey - cy);
+        if (sc < hbs) { hbs = sc; best = el; }
+      });
+    }
+    if (best) { beep(480, 0.04); setFocus(best); }
+  }
+
+  function buildDeck() {
+    var suits = ['S', 'H', 'D', 'C'], ranks = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'], d = [];
+    for (var copy = 0; copy < 2; copy++) suits.forEach(function (s) { ranks.forEach(function (r) { d.push(r + s); }); });
+    for (var i = d.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = d[i]; d[i] = d[j]; d[j] = t; }
+    return d;
+  }
+  var SEQ_EMOS = ['🎅','🦌','🎄','⛄','🎁','🔔','🌟','🧦','🍪','🛷','🕯️','🧝','❄️'];
+  function seqEmoji(code) {
+    if (code === '★') return '🌟';
+    var s = code.slice(-1), r = code.slice(0, -1);
+    var ri = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'].indexOf(r);
+    var si = { S: 0, H: 3, D: 6, C: 9 }[s] || 0;
+    return SEQ_EMOS[(Math.max(0, ri) + si) % SEQ_EMOS.length];
+  }
+  function cardParts(c) {
+    if (c === '★') return { rank: '★', suit: '', red: false, isCorner: true };
+    var s = c.slice(-1), r = c.slice(0, -1);
+    return { rank: r, suit: SUIT_SYM[s], red: (s === 'H' || s === 'D'), twoEye: (c === 'JC' || c === 'JD'), oneEye: (c === 'JS' || c === 'JH'), isJack: r === 'J' };
+  }
+  function isCorner(r, c) { return (r === 0 || r === 9) && (c === 0 || c === 9); }
+  function isDeadCard(c) {
+    var p = cardParts(c);
+    if (p.isJack) return false;
+    for (var r = 0; r < 10; r++) for (var col = 0; col < 10; col++) {
+      if (BOARD[r][col] === c && G.chips[r][col] === -1) return false;
+    }
+    return true;
+  }
+  function validTargetsFor(c, pIdx) {
+    var p = cardParts(c), out = [];
+    for (var r = 0; r < 10; r++) for (var col = 0; col < 10; col++) {
+      if (isCorner(r, col)) continue;
+      var ch = G.chips[r][col];
+      if (p.twoEye) { if (ch === -1) out.push([r, col]); }
+      else if (p.oneEye) { if (ch !== -1 && ch !== pIdx && !G.locked[r][col]) out.push([r, col]); }
+      else { if (BOARD[r][col] === c && ch === -1) out.push([r, col]); }
+    }
+    return out;
+  }
+
+  function startMatch() {
+    closeModals();
+    var deck = buildDeck(), handSize = cfg.total === 2 ? 7 : 6;
+    var players = [];
+    for (var i = 0; i < cfg.total; i++) {
+      var isBot = i >= cfg.humans;
+      var defN = isBot ? ('Elf Bot ' + (i - cfg.humans + 1)) : (cfg.humans === 1 ? 'You' : 'Player ' + (i + 1));
+      var prof = window.XmasProfiles ? window.XmasProfiles.getProfile(i) : null;
+      players.push({
+        idx: i,
+        name: window.XmasProfiles ? window.XmasProfiles.getName(i, defN) : defN,
+        avatar: prof,
+        bot: isBot,
+        hand: deck.splice(0, handSize),
+        seqs: 0
+      });
+    }
+    var chips = [], locked = [];
+    for (var r = 0; r < 10; r++) {
+      chips.push(new Array(10).fill(-1));
+      locked.push(new Array(10).fill(false));
+    }
+    G = { deck: deck, discard: [], players: players, chips: chips, locked: locked, seqKeys: {}, turn: 0, selIdx: -1, over: false, passPending: false };
+    $('goal-hud').textContent = 'First to ' + cfg.winSeq + (cfg.winSeq === 1 ? ' Chain wins!' : ' Sequences wins!');
+    showScreen('game');
+    renderGame('Select a card from your hand!');
+  }
+
+  function drawCard(p) {
+    if (!G.deck.length && G.discard.length) {
+      G.deck = G.discard.splice(0);
+      for (var i = G.deck.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = G.deck[i]; G.deck[i] = G.deck[j]; G.deck[j] = t; }
+    }
+    if (G.deck.length) p.hand.push(G.deck.pop());
+  }
+
+  function checkSequences(pIdx) {
+    var dirs = [[0,1],[1,0],[1,1],[1,-1]];
+    var found = 0;
+    for (var r = 0; r < 10; r++) {
+      for (var c = 0; c < 10; c++) {
+        for (var di = 0; di < dirs.length; di++) {
+          var dr = dirs[di][0], dc = dirs[di][1], er = r + dr * 4, ec = c + dc * 4;
+          if (er < 0 || er >= 10 || ec < 0 || ec >= 10) continue;
+          var ok = true, cells = [], reused = 0;
+          for (var k = 0; k < 5; k++) {
+            var rr = r + dr * k, cc = c + dc * k;
+            if (!isCorner(rr, cc) && G.chips[rr][cc] !== pIdx) { ok = false; break; }
+            if (G.locked[rr][cc] && !isCorner(rr, cc)) reused++;
+            cells.push([rr, cc]);
+          }
+          if (ok && reused <= 1) {
+            var key = pIdx + ':' + r + ',' + c + ',' + di;
+            if (!G.seqKeys[key]) {
+              G.seqKeys[key] = true;
+              cells.forEach(function (pt) { G.locked[pt[0]][pt[1]] = true; });
+              G.players[pIdx].seqs++;
+              found++;
+            }
+          }
+        }
+      }
+    }
+    return found;
+  }
+
+  function highlightCardTargets(card) {
+    var cells = document.querySelectorAll('#board .cell');
+    cells.forEach(function (el) { el.classList.remove('match', 'target'); });
+    if (!card || !G) return;
+    var pts = validTargetsFor(card, G.turn);
+    pts.forEach(function (pt) {
+      var el = document.querySelector('#board .cell[data-r="' + pt[0] + '"][data-c="' + pt[1] + '"]');
+      if (el) el.classList.add(G.selIdx >= 0 ? 'target' : 'match');
+    });
+  }
+
+  function renderGame(msg) {
+    if (msg) $('toast').textContent = msg;
+    var curP = G.players[G.turn];
+    $('btn-cancel-sel').style.display = G.selIdx >= 0 ? '' : 'none';
+
+    // HUD
+    $('players-hud').innerHTML = G.players.map(function (p, i) {
+      var avHtml = (window.XmasProfiles && p.avatar) ? window.XmasProfiles.renderAvatarHTML(p.avatar, 24) : '';
+      var badge = avHtml
+        ? '<span style="width:24px;height:24px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;border:2px solid ' + P_HEX[i] + ';margin-right:8px;vertical-align:middle;flex-shrink:0;">' + avHtml + '</span>'
+        : '<span class="p-dot" style="background:' + P_HEX[i] + '"></span>';
+      return '<div class="p-row ' + (i === G.turn ? 'active' : '') + '">' +
+        '<div style="display:flex;align-items:center;">' + badge + '<span class="p-name">' + p.name + '</span></div>' +
+        '<div class="p-seq">' + p.seqs + '/' + cfg.winSeq + ' &#9733;</div></div>';
+    }).join('');
+
+    // Board
+    var bEl = $('board');
+    bEl.innerHTML = '';
+    for (var r = 0; r < 10; r++) {
+      for (var c = 0; c < 10; c++) {
+        (function (rr, cc) {
+          var code = BOARD[rr][cc], pt = cardParts(code);
+          var cell = document.createElement('div');
+          var isValid = false;
+          if (G.selIdx >= 0) {
+            var tgs = validTargetsFor(curP.hand[G.selIdx], G.turn);
+            isValid = tgs.some(function (x) { return x[0] === rr && x[1] === cc; });
+          }
+          cell.className = 'cell ' + (pt.isCorner ? 'corner' : (pt.red ? 'red' : 'black')) + (isValid ? ' target f-item' : ''); if (isValid) cell.tabIndex = 0;
+          cell.dataset.r = rr; cell.dataset.c = cc;
+          if (pt.isCorner) cell.textContent = '★';
+          else cell.innerHTML = '<div class="c-emo">' + seqEmoji(code) + '</div><div class="c-rank">' + pt.rank + '</div><div class="c-suit">' + pt.suit + '</div>';
+          var ch = G.chips[rr][cc];
+          if (ch !== -1) {
+            var chip = document.createElement('div');
+            chip.className = 'chip p' + ch + (G.locked[rr][cc] ? ' locked' : '');
+            chip.textContent = G.locked[rr][cc] ? '★' : '';
+            cell.appendChild(chip);
+          }
+          cell.addEventListener('click', function () {
+            if (G.over || curP.bot || G.selIdx < 0 || !isValid) return;
+            if (p2pRole === 'host' && G.turn !== 0) return;
+            if (p2pRole === 'guest') {
+              if (G.turn === p2pSeat && p2pSendAct) p2pSendAct({ type: 'seq_act', action: 'cell', idx: G.selIdx, r: rr, c: cc });
+              return;
+            }
+            playCardAt(G.selIdx, rr, cc);
+          });
+          bEl.appendChild(cell);
+        })(r, c);
+      }
+    }
+
+    // Hand (show human player's hand, or hidden during bot turn / pass screen)
+    var hEl = $('hand');
+    hEl.innerHTML = '';
+    var viewSeat = (p2pRole !== 'off') ? p2pSeat : G.turn;
+    var viewP = G.players[viewSeat] || curP;
+    var canAct = (p2pRole === 'off') ? (!curP.bot && !G.passPending) : (G.turn === p2pSeat && !curP.bot);
+    if (canAct || (p2pRole !== 'off' && viewP && !viewP.bot)) {
+      viewP.hand.forEach(function (card, idx) {
+        var pt = cardParts(card), dead = isDeadCard(card);
+        var div = document.createElement('button');
+        div.className = 'h-card f-item ' + (pt.red ? 'red' : 'black') + (dead ? ' dead' : '') + (canAct && G.selIdx === idx ? ' selected' : '');
+        div.dataset.card = card;
+        var tag = pt.twoEye ? '<div class="htag">WILD</div>' : (pt.oneEye ? '<div class="htag" style="background:#c62828">REMOVE</div>' : (dead ? '<div class="htag">DEAD</div>' : ''));
+        div.innerHTML = '<div class="hemo">' + seqEmoji(card) + '</div><div class="hr">' + pt.rank + '</div><div class="hs">' + pt.suit + '</div>' + tag;
+        div.addEventListener('click', function () {
+          if (G.over || !canAct) return;
+          if (p2pRole === 'guest' && p2pSendAct) { p2pSendAct({ type: 'seq_act', action: 'card', idx: idx }); return; }
+          if (dead) {
+            beep(580, 0.08);
+            G.discard.push(curP.hand.splice(idx, 1)[0]);
+            drawCard(curP);
+            G.selIdx = -1;
+            renderGame(curP.name + ' traded a dead card!');
+            setTimeout(focusFirst, 25);
+            return;
+          }
+          var tgs = validTargetsFor(card, G.turn);
+          if (!tgs.length) { beep(240, 0.12); $('toast').textContent = 'No valid spaces for that card!'; return; }
+          beep(640, 0.06);
+          G.selIdx = (G.selIdx === idx) ? -1 : idx;
+          renderGame(G.selIdx >= 0 ? 'Pick a glowing blue space on the board!' : 'Select a card from your hand!');
+          setTimeout(function () {
+            if (G.selIdx >= 0) {
+              var firstT = document.querySelector('#board .cell.target');
+              if (firstT) setFocus(firstT);
+            } else {
+              var cards = document.querySelectorAll('#hand .h-card');
+              if (cards[idx]) setFocus(cards[idx]); else focusFirst();
+            }
+          }, 25);
+        });
+        hEl.appendChild(div);
+      });
+    } else {
+      hEl.innerHTML = '<div style="color:#b8dbff;font-weight:700;font-size:18px;">' + (curP.bot ? curP.name + ' is thinking...' : 'Waiting for ' + curP.name + '...') + '</div>';
+    }
+    if (G.selIdx < 0 && canAct) setTimeout(focusFirst, 25);
+    if (p2pRole === 'host' && p2pBroadcast) p2pBroadcast();
+  }
+
+  function playCardAt(handIdx, rr, cc) {
+    var p = G.players[G.turn], card = p.hand.splice(handIdx, 1)[0], pt = cardParts(card);
+    G.discard.push(card);
+    if (pt.oneEye) {
+      G.chips[rr][cc] = -1;
+      beep(340, 0.14, 'sawtooth');
+    } else {
+      G.chips[rr][cc] = G.turn;
+      beep(780, 0.1);
+    }
+    drawCard(p);
+    G.selIdx = -1;
+    var newSeqs = checkSequences(G.turn);
+    if (newSeqs > 0) { beep(880, 0.12); setTimeout(function () { beep(1100, 0.18); }, 110); }
+    if (p.seqs >= cfg.winSeq) {
+      G.over = true;
+      renderGame(p.name + ' wins!');
+      $('win-title').textContent = '🎄 ' + p.name.toUpperCase() + ' WINS! 🎄';
+      $('win-msg').textContent = p.name + ' completed ' + p.seqs + ' Christmas Chains!';
+      $('modal-win').classList.add('open');
+      setTimeout(focusFirst, 30);
+      return;
+    }
+    G.turn = (G.turn + 1) % G.players.length;
+    var nextP = G.players[G.turn];
+    if (!nextP.bot && cfg.humans > 1 && p2pRole === 'off') {
+      G.passPending = true;
+      renderGame(nextP.name + "'s turn!");
+      $('pass-title').textContent = 'Pass to ' + nextP.name + '!';
+      $('pass-msg').textContent = 'Hand the remote to ' + nextP.name + ' (' + P_COLORS[nextP.idx] + ') and press OK.';
+      $('modal-pass').classList.add('open');
+      setTimeout(focusFirst, 30);
+      return;
+    }
+    renderGame(nextP.name + "'s turn!");
+    if (nextP.bot) setTimeout(runBotTurn, 750);
+  }
+
+  function runBotTurn() {
+    if (!G || G.over) return;
+    var p = G.players[G.turn];
+    if (!p.bot) return;
+    // Discard dead card if any
+    for (var i = 0; i < p.hand.length; i++) {
+      if (isDeadCard(p.hand[i])) {
+        G.discard.push(p.hand.splice(i, 1)[0]);
+        drawCard(p);
+        break;
+      }
+    }
+    // Score best move
+    var best = null, bestScore = -1e9;
+    p.hand.forEach(function (card, idx) {
+      var pts = validTargetsFor(card, p.idx), pt = cardParts(card);
+      pts.forEach(function (rc) {
+        var r = rc[0], c = rc[1], sc = Math.random() * 2;
+        if (pt.oneEye) {
+          sc += 6; // remove opponent chip
+        } else {
+          if (pt.twoEye) sc -= 3; // save wilds if possible
+          // Check neighbors for friendly chips
+          var dirs = [[0,1],[1,0],[1,1],[1,-1]];
+          dirs.forEach(function (d) {
+            var cnt = 1;
+            for (var s = 1; s <= 4; s++) {
+              var nr = r + d[0] * s, nc = c + d[1] * s;
+              if (nr < 0 || nr >= 10 || nc < 0 || nc >= 10) break;
+              if (isCorner(nr, nc) || G.chips[nr][nc] === p.idx) cnt++; else break;
+            }
+            for (var s = 1; s <= 4; s++) {
+              var nr = r - d[0] * s, nc = c - d[1] * s;
+              if (nr < 0 || nr >= 10 || nc < 0 || nc >= 10) break;
+              if (isCorner(nr, nc) || G.chips[nr][nc] === p.idx) cnt++; else break;
+            }
+            sc += cnt * cnt * 3;
+          });
+        }
+        if (sc > bestScore) { bestScore = sc; best = { idx: idx, r: r, c: c }; }
+      });
+    });
+    if (best) {
+      playCardAt(best.idx, best.r, best.c);
+    } else {
+      G.turn = (G.turn + 1) % G.players.length;
+      renderGame(G.players[G.turn].name + "'s turn!");
+      if (G.players[G.turn].bot) setTimeout(runBotTurn, 750);
+    }
+  }
+
+  $('btn-cancel-sel').addEventListener('click', function () {
+    if (!G || G.selIdx < 0) return;
+    var old = G.selIdx; G.selIdx = -1;
+    renderGame('Select a card from your hand!');
+    setTimeout(function () { var cs = document.querySelectorAll('#hand .h-card'); if (cs[old]) setFocus(cs[old]); else focusFirst(); }, 25);
+  });
+  $('btn-pass-ok').addEventListener('click', function () {
+    beep(660, 0.08);
+    G.passPending = false;
+    $('modal-pass').classList.remove('open');
+    renderGame(G.players[G.turn].name + "'s turn!");
+  });
+  $('btn-game-menu').addEventListener('click', function () {
+    beep(520, 0.06);
+    $('modal-pause').classList.add('open');
+    setTimeout(focusFirst, 25);
+  });
+  $('btn-resume').addEventListener('click', function () { beep(520, 0.06); closeModals(); setTimeout(focusFirst, 25); });
+  $('btn-pause-sound').addEventListener('click', function () { cfg.sound = !cfg.sound; beep(520, 0.06); saveCfg(); renderSetup(); });
+  if (window.XmasMusic) {
+    XmasMusic.bindUI({ musicBtnId: 'btn-music-tog', songBtnId: 'btn-music-next', songPrefix: 'Next Song (' });
+    $('btn-music-dn').addEventListener('click', function () { XmasMusic.changeVol(-0.2); });
+    $('btn-music-tog').addEventListener('click', function () { XmasMusic.toggle(); });
+    $('btn-music-up').addEventListener('click', function () { XmasMusic.changeVol(0.2); });
+    $('btn-music-next').addEventListener('click', function () { XmasMusic.next(true); });
+  }
+  $('btn-pause-hints').addEventListener('click', function () { cfg.hints = !cfg.hints; beep(520, 0.06); saveCfg(); renderSetup(); if (G) renderGame(); });
+  $('btn-new-game').addEventListener('click', function () { beep(480, 0.06); closeModals(); showScreen('setup'); });
+  $('btn-exit-arcade').addEventListener('click', function () { window.location.href = 'index.html'; });
+  $('btn-win-again').addEventListener('click', function () { beep(660, 0.08); startMatch(); });
+  $('btn-win-setup').addEventListener('click', function () { beep(520, 0.06); closeModals(); showScreen('setup'); });
+  $('btn-win-arcade').addEventListener('click', function () { window.location.href = 'index.html'; });
+
+  function activateFocused() {
+    var cur = document.querySelector('.f-item.focused');
+    if (!cur || focusables().indexOf(cur) < 0) {
+      var l = focusables();
+      cur = l.length ? l[0] : null;
+      if (cur) setFocus(cur);
+    }
+    var _n = Date.now(); if (cur && cur === activateFocused._el && _n - (activateFocused._t || 0) < 250) return;   /* vc23: same-button double press guard */
+    activateFocused._el = cur; activateFocused._t = _n;
+    if (cur && cur.click) cur.click();
+  }
+  function handleBack() {
+    if ($('modal-pause').classList.contains('open')) { $('btn-resume').click(); return true; }
+    if ($('modal-win').classList.contains('open')) { $('btn-win-setup').click(); return true; }
+    if (curScreen === 'game') {
+      if (G && G.selIdx >= 0) { $('btn-cancel-sel').click(); return true; }
+      $('btn-game-menu').click(); return true;
+    }
+    if (curScreen === 'setup') { window.location.href = 'index.html'; return true; }
+    return false;
+  }
+  window.App = {
+    activateFocused: activateFocused,
+    onBack: handleBack
+  };
+
+  // TV Remote / Keyboard navigation
+  document.addEventListener('keydown', function (e) {
+    var k = e.key, c = e.keyCode || e.which;
+    if (k === 'ArrowLeft' || c === 37 || c === 21) { e.preventDefault(); moveFocus(-1, 0); return; }
+    if (k === 'ArrowRight' || c === 39 || c === 22) { e.preventDefault(); moveFocus(1, 0); return; }
+    if (k === 'ArrowUp' || c === 38 || c === 19) { e.preventDefault(); moveFocus(0, -1); return; }
+    if (k === 'ArrowDown' || c === 40 || c === 20) { e.preventDefault(); moveFocus(0, 1); return; }
+    if (k === 'Enter' || k === ' ' || k === 'Select' || k === 'Accept' || k === 'Ok' || c === 13 || c === 32 || c === 23 || c === 66 || c === 160) {
+      e.preventDefault();
+      activateFocused();
+      return;
+    }
+    if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack' || c === 27 || c === 8 || c === 4) {
+      e.preventDefault();
+      handleBack();
+    }
+  }, true);
+
+  renderSetup();
+  showScreen('setup');
+
+  (function initSeqP2P() {
+    var role = '', code = '', cnt = 1;
+    try {
+      role = sessionStorage.getItem('xmas_p2p_role') || '';
+      code = sessionStorage.getItem('xmas_p2p_room') || '';
+      cnt = parseInt(sessionStorage.getItem('xmas_p2p_count') || '1', 10) || 1;
+    } catch (e) {}
+    if (!/^[0-9]{4}$/.test(code) || (role !== 'host' && role !== 'guest')) return;
+
+    var STUN_CFG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun2.l.google.com:19302' }, { urls: 'stun:stun3.l.google.com:19302' }] };
+    var CDNS = ['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
+    function loadP(cb) {
+      if (window.Peer) { cb(null); return; }
+      var i = 0;
+      function next() {
+        if (i >= CDNS.length) { cb(new Error('no peerjs')); return; }
+        var sc = document.createElement('script'); sc.src = CDNS[i++]; sc.async = true;
+        sc.onload = function () { cb(null); }; sc.onerror = next; document.head.appendChild(sc);
+      }
+      next();
+    }
+
+    if (role === 'host') {
+      p2pRole = 'host'; p2pSeat = 0;
+      var guests = [], started = false, startT = null;
+      cfg.total = Math.max(2, Math.min(4, cnt));
+      cfg.humans = Math.max(1, Math.min(cfg.total, cnt));
+      cfg.winSeq = cfg.total === 2 ? 2 : 1;
+      saveCfg(); renderSetup();
+
+      p2pBroadcast = function () {
+        if (!G || !guests.length) return;
+        guests.forEach(function (g) {
+          if (!g.conn || !g.conn.open) return;
+          var snap = {
+            chips: G.chips, locked: G.locked, turn: G.turn, selIdx: (G.turn === g.seat ? G.selIdx : -1),
+            over: G.over, passPending: false,
+            players: G.players.map(function (pl, pi) {
+              return { idx: pl.idx, bot: pl.bot, name: pl.name, avatar: pl.avatar || null, seqs: pl.seqs, hand: pi === g.seat ? pl.hand : [] };
+            })
+          };
+          try { g.conn.send({ type: 'seq_state', seat: g.seat, cfg: cfg, G: snap, toast: $('toast').textContent }); } catch (e) {}
+        });
+      };
+
+      function beginSeq() {
+        if (started) return; started = true; clearTimeout(startT);
+        cfg.humans = Math.max(1, Math.min(4, 1 + guests.length));
+        cfg.total = Math.max(2, cfg.humans);
+        cfg.winSeq = cfg.total === 2 ? 2 : 1;
+        startMatch();
+        p2pBroadcast();
+      }
+
+      loadP(function (err) {
+        if (err || !window.Peer) return;
+        var hp = new window.Peer('seq-room-' + code, { config: STUN_CFG, debug: 1 });
+        hp.on('open', function () { startT = setTimeout(beginSeq, 4500); });
+        hp.on('connection', function (conn) {
+          var seat = 1 + guests.length;
+          if (seat >= 4) { conn.close(); return; }
+          var entry = { seat: seat, conn: conn }; guests.push(entry);
+          conn.on('open', function () {
+            conn.send({ type: 'seq_welcome', seat: seat });
+            if (!started && 1 + guests.length >= cnt) beginSeq();
+            else if (started) p2pBroadcast();
+          });
+          conn.on('data', function (msg) {
+            if (!msg || msg.type !== 'seq_act' || !G || G.over || G.turn !== seat) return;
+            var cp = G.players[seat];
+            if (msg.action === 'card' && cp.hand[msg.idx]) {
+              var card = cp.hand[msg.idx];
+              if (isDeadCard(card)) {
+                G.discard.push(cp.hand.splice(msg.idx, 1)[0]); drawCard(cp); G.selIdx = -1;
+                renderGame(cp.name + ' traded a dead card!');
+              } else {
+                var tgs = validTargetsFor(card, seat);
+                if (tgs.length) {
+                  G.selIdx = (G.selIdx === msg.idx) ? -1 : msg.idx;
+                  renderGame(G.selIdx >= 0 ? cp.name + ': pick a board space!' : cp.name + ': pick a card!');
+                }
+              }
+            } else if (msg.action === 'cell' && cp.hand[msg.idx]) {
+              var tgs2 = validTargetsFor(cp.hand[msg.idx], seat);
+              if (tgs2.some(function (x) { return x[0] === msg.r && x[1] === msg.c; })) {
+                playCardAt(msg.idx, msg.r, msg.c);
+              }
+            }
+          });
+        });
+      });
+    } else if (role === 'guest') {
+      p2pRole = 'guest';
+      var gp = null, gConn = null, joined = false, tries = 0;
+      p2pSendAct = function (payload) { if (gConn && gConn.open) gConn.send(payload); };
+      function tryJ() {
+        if (joined) return; tries++;
+        loadP(function (err) {
+          if (err || !window.Peer) return;
+          if (gp) { try { gp.destroy(); } catch (e) {} }
+          gp = new window.Peer({ config: STUN_CFG, debug: 1 });
+          gp.on('open', function () {
+            gConn = gp.connect('seq-room-' + code, { reliable: true });
+            gConn.on('data', function (msg) {
+              if (!msg) return;
+              if (msg.type === 'seq_welcome') { joined = true; p2pSeat = msg.seat; }
+              else if (msg.type === 'seq_state' && msg.G) {
+                joined = true; p2pSeat = msg.seat; cfg = msg.cfg || cfg; G = msg.G;
+                showScreen('game');
+                renderGame(msg.toast || (G.turn === p2pSeat ? 'Your Turn!' : G.players[G.turn].name + "'s Turn"));
+                if (G.over) {
+                  var w = G.players.reduce(function (a, b) { return b.seqs > a.seqs ? b : a; }, G.players[0]);
+                  $('win-title').textContent = '🎄 ' + w.name.toUpperCase() + ' WINS! 🎄';
+                  $('modal-win').classList.add('open');
+                }
+              }
+            });
+          });
+          gp.on('error', function () { if (!joined && tries < 12) setTimeout(tryJ, 900); });
+        });
+      }
+      setTimeout(tryJ, 450);
+    }
+  })();
+})();
+</script>
+<script>
+(function initSeqHandPenguins() {
+  var cL = document.getElementById('seq-peng-left');
+  var cR = document.getElementById('seq-peng-right');
+  if (!cL || !cR) return;
+  var ctxL = cL.getContext('2d'), ctxR = cR.getContext('2d');
+  var scr = document.getElementById('scr-game');
+
+  function miniPeng(ctx, x, y, dir, sc, hatC, scarfC, t, ph, wave) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(dir * sc, sc);
+    ctx.translate(0, Math.abs(Math.sin(t * 4.5 + ph)) * -2.2);
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath(); ctx.ellipse(0, 13, 10, 3.5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff8a00';
+    ctx.beginPath(); ctx.ellipse(-3.5, 12, 3.8, 2, 0, 0, 7); ctx.ellipse(3.5, 12, 3.8, 2, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#141e33';
+    ctx.beginPath(); ctx.ellipse(0, 1, 10, 12.5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(2, 2.5, 6.8, 9, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(6, -1); ctx.rotate(wave ? (-0.9 + Math.sin(t * 9 + ph) * 0.45) : 0.25);
+    ctx.fillStyle = '#141e33'; ctx.beginPath(); ctx.ellipse(2, 3.5, 3, 6.5, -0.3, 0, 7); ctx.fill(); ctx.restore();
+    ctx.fillStyle = scarfC; ctx.fillRect(-8, -6, 16, 3.8);
+    ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(4, -9.5, 1.4, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ff9800'; ctx.beginPath(); ctx.moveTo(6.5, -8.5); ctx.lineTo(12, -7); ctx.lineTo(6.5, -5.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = hatC; ctx.beginPath(); ctx.moveTo(-8, -13); ctx.lineTo(0, -23); ctx.lineTo(8, -13); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(-8.5, -14.5, 17, 3.4);
+    ctx.beginPath(); ctx.arc(0, -23, 2.5, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+
+  function tick(now) {
+    requestAnimationFrame(tick);
+    if (!scr || !scr.classList.contains('active')) return;
+    var t = now / 1000;
+
+    // LEFT GREEN SPACE (140x100): Penguins decorating a tall glowing Christmas tree!
+    ctxL.clearRect(0, 0, 140, 100);
+    ctxL.fillStyle = 'rgba(230,246,255,0.90)';
+    ctxL.beginPath(); ctxL.ellipse(70, 91, 64, 8, 0, 0, 7); ctxL.fill();
+    // Tall Christmas tree filling vertical space
+    ctxL.fillStyle = '#6b3e1b'; ctxL.fillRect(65, 76, 10, 14);
+    ctxL.fillStyle = '#15803d';
+    ctxL.beginPath(); ctxL.moveTo(70, 16); ctxL.lineTo(46, 46); ctxL.lineTo(94, 46); ctxL.closePath(); ctxL.fill();
+    ctxL.beginPath(); ctxL.moveTo(70, 32); ctxL.lineTo(40, 63); ctxL.lineTo(100, 63); ctxL.closePath(); ctxL.fill();
+    ctxL.beginPath(); ctxL.moveTo(70, 48); ctxL.lineTo(34, 80); ctxL.lineTo(106, 80); ctxL.closePath(); ctxL.fill();
+    // Twinkling ornaments & star
+    var cols = ['#ff3b3b', '#ffe76b', '#56c2ff', '#ff66cc'];
+    var pts = [[62,38],[76,41],[55,54],[72,56],[85,57],[48,71],[66,69],[82,73],[94,75]];
+    for (var i = 0; i < pts.length; i++) {
+      ctxL.fillStyle = cols[(i + Math.floor(t * 2)) % cols.length];
+      ctxL.beginPath(); ctxL.arc(pts[i][0], pts[i][1], 3.1, 0, 7); ctxL.fill();
+    }
+    ctxL.fillStyle = '#ffe76b';
+    ctxL.beginPath(); ctxL.arc(70, 13, 5.2 + Math.sin(t * 5) * 0.9, 0, 7); ctxL.fill();
+    miniPeng(ctxL, 24, 78, 1, 0.96, '#e51c24', '#22c55e', t, 0.4, true);
+    miniPeng(ctxL, 116, 78, -1, 0.96, '#22c55e', '#e51c24', t, 2.0, true);
+
+    // RIGHT GREEN SPACE (140x100): Cozy Christmas log cabin with penguins sitting & opening presents!
+    ctxR.clearRect(0, 0, 140, 100);
+    ctxR.fillStyle = 'rgba(230,246,255,0.92)';
+    ctxR.beginPath(); ctxR.ellipse(70, 91, 64, 8, 0, 0, 7); ctxR.fill();
+
+    // Chimney + rising smoke puffs
+    ctxR.fillStyle = '#8b2626'; ctxR.fillRect(88, 15, 11, 18);
+    ctxR.fillStyle = '#ffffff'; ctxR.fillRect(86.5, 13, 14, 3.8);
+    for (var sm = 0; sm < 3; sm++) {
+      var sp = ((t * 0.55 + sm * 0.33) % 1);
+      ctxR.fillStyle = 'rgba(240,248,255,' + (0.68 * (1 - sp)).toFixed(2) + ')';
+      ctxR.beginPath(); ctxR.arc(94 + Math.sin(t * 2 + sm) * 3 + sp * 5, 12 - sp * 11, 3 + sp * 2.8, 0, 7); ctxR.fill();
+    }
+
+    // Cabin log walls
+    ctxR.fillStyle = '#7c431e'; ctxR.fillRect(34, 39, 72, 39);
+    ctxR.strokeStyle = '#52290e'; ctxR.lineWidth = 1.3;
+    for (var ly = 45; ly <= 75; ly += 6) {
+      ctxR.beginPath(); ctxR.moveTo(34, ly); ctxR.lineTo(106, ly); ctxR.stroke();
+    }
+
+    // Cabin door & glowing warm windows
+    ctxR.fillStyle = '#4a230b'; ctxR.fillRect(63, 52, 14, 26);
+    ctxR.fillStyle = '#15803d'; ctxR.beginPath(); ctxR.arc(70, 61, 3.8, 0, 7); ctxR.fill();
+    ctxR.fillStyle = '#e51c24'; ctxR.beginPath(); ctxR.arc(70, 58, 1.5, 0, 7); ctxR.fill();
+    ctxR.fillStyle = '#ffe066';
+    ctxR.fillRect(40, 49, 14, 13); ctxR.fillRect(86, 49, 14, 13);
+    ctxR.strokeStyle = '#52290e'; ctxR.lineWidth = 1.5;
+    ctxR.strokeRect(40, 49, 14, 13); ctxR.strokeRect(86, 49, 14, 13);
+    ctxR.beginPath();
+    ctxR.moveTo(47, 49); ctxR.lineTo(47, 62); ctxR.moveTo(40, 55.5); ctxR.lineTo(54, 55.5);
+    ctxR.moveTo(93, 49); ctxR.lineTo(93, 62); ctxR.moveTo(86, 55.5); ctxR.lineTo(100, 55.5);
+    ctxR.stroke();
+
+    // Pitched snowy roof + twinkling lights along eaves
+    ctxR.fillStyle = '#5c2c12';
+    ctxR.beginPath(); ctxR.moveTo(26, 41); ctxR.lineTo(70, 12); ctxR.lineTo(114, 41); ctxR.closePath(); ctxR.fill();
+    ctxR.fillStyle = '#ffffff';
+    ctxR.beginPath(); ctxR.moveTo(23, 41); ctxR.lineTo(70, 9); ctxR.lineTo(117, 41); ctxR.lineTo(111, 43.5); ctxR.lineTo(70, 15); ctxR.lineTo(29, 43.5); ctxR.closePath(); ctxR.fill();
+    var rCols = ['#ff3b3b', '#ffe76b', '#44e562', '#3bc4ff'];
+    for (var li = 0; li < 9; li++) {
+      ctxR.fillStyle = rCols[(li + Math.floor(t * 2.5)) % rCols.length];
+      ctxR.beginPath(); ctxR.arc(32 + li * 9.5, 42, 2.2, 0, 7); ctxR.fill();
+    }
+
+    // Sitting penguins in front of cabin opening presents
+    function sitPeng(x, y, dir, hatC, scarfC, ph) {
+      ctxR.save();
+      ctxR.translate(x, y);
+      ctxR.scale(dir * 0.92, 0.92);
+      ctxR.translate(0, Math.abs(Math.sin(t * 4.2 + ph)) * -1.4);
+      ctxR.fillStyle = 'rgba(0,0,0,0.25)';
+      ctxR.beginPath(); ctxR.ellipse(1, 10, 10, 3.2, 0, 0, 7); ctxR.fill();
+      ctxR.fillStyle = '#141e33'; ctxR.beginPath(); ctxR.ellipse(0, 0, 9.5, 10.5, 0, 0, 7); ctxR.fill();
+      ctxR.fillStyle = '#ffffff'; ctxR.beginPath(); ctxR.ellipse(2, 1.5, 6.4, 7.6, 0, 0, 7); ctxR.fill();
+      ctxR.fillStyle = '#ff8a00';
+      ctxR.beginPath(); ctxR.ellipse(6, 9, 4.5, 2.3, 0.15, 0, 7); ctxR.fill();
+      ctxR.save(); ctxR.translate(6, -1); ctxR.rotate(-0.6 + Math.sin(t * 7 + ph) * 0.35);
+      ctxR.fillStyle = '#141e33'; ctxR.beginPath(); ctxR.ellipse(2, 3, 2.8, 6, -0.35, 0, 7); ctxR.fill(); ctxR.restore();
+      ctxR.fillStyle = scarfC; ctxR.fillRect(-7.5, -6, 15, 3.5);
+      ctxR.fillStyle = '#111827'; ctxR.beginPath(); ctxR.arc(4, -9, 1.3, 0, 7); ctxR.fill();
+      ctxR.fillStyle = '#ff9800'; ctxR.beginPath(); ctxR.moveTo(6.2, -8.2); ctxR.lineTo(11.2, -6.8); ctxR.lineTo(6.2, -5.4); ctxR.closePath(); ctxR.fill();
+      ctxR.fillStyle = hatC; ctxR.beginPath(); ctxR.moveTo(-7.5, -12); ctxR.lineTo(0, -21); ctxR.lineTo(7.5, -12); ctxR.closePath(); ctxR.fill();
+      ctxR.fillStyle = '#fff'; ctxR.fillRect(-8, -13.5, 16, 3.2);
+      ctxR.beginPath(); ctxR.arc(0, -21, 2.3, 0, 7); ctxR.fill();
+      ctxR.restore();
+    }
+    sitPeng(24, 81, 1, '#1e88e5', '#ffe76b', 0.8);
+    sitPeng(116, 81, -1, '#e51c24', '#38bdf8', 2.4);
+
+    // Open gift box in center with popping lid & golden sparkles!
+    ctxR.fillStyle = '#1e88e5'; ctxR.fillRect(46, 82, 12, 10);
+    ctxR.fillStyle = '#ffe76b'; ctxR.fillRect(51, 82, 2.5, 10); ctxR.fillRect(46, 86, 12, 2.2);
+    ctxR.fillStyle = '#d92b2b'; ctxR.fillRect(62, 77, 22, 15);
+    ctxR.fillStyle = '#ffe76b'; ctxR.fillRect(71, 77, 4, 15); ctxR.fillRect(62, 83, 22, 3.5);
+    ctxR.save();
+    ctxR.translate(62, 77);
+    ctxR.rotate(-0.48 + Math.sin(t * 4.5) * 0.14);
+    ctxR.fillStyle = '#b71c1c'; ctxR.fillRect(-1, -4.5, 24, 5);
+    ctxR.fillStyle = '#ffe76b'; ctxR.fillRect(9, -4.5, 4, 5);
+    ctxR.restore();
+    for (var spk = 0; spk < 4; spk++) {
+      var sy = 75 - ((t * 14 + spk * 4) % 13);
+      ctxR.fillStyle = spk % 2 === 0 ? '#ffe76b' : '#4fc3f7';
+      ctxR.beginPath(); ctxR.arc(67 + spk * 4.2, sy, 2, 0, 7); ctxR.fill();
+    }
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+<script src="p2p-tv-host.js"></script></body>
+</html>

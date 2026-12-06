@@ -1,0 +1,25 @@
+# build outputs
+build/
+*.apk
+*.aab
+*.idsig
+*.zip
+node_modules/
+# secrets: never commit
+keys/
+*.keystore
+*.jks
+*.p12
+*.pem
+keystore.properties
+.env
+.env.*
+client_secret*.json
+google-services.json
+# copyrighted / not redistributable audio (add your own tracks under site/music/)
+site/music/
+
+local.properties
+.idea/
+*.iml
+GOOGLE_HOME_SETUP.md

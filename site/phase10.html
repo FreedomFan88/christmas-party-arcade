@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script src="xnet.js"></script><script src="xmas-buttons.js"></script><script src="xmas-ambient.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Christmas Sets and Runs</title>
+<style>
+  *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#071426;font-family:'Segoe UI',system-ui,sans-serif;color:#fff;}
+  #viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:url('xmas_bg.jpg') center/cover no-repeat,#040d1a;}
+  #stage{position:relative;flex-shrink:0;width:1280px;height:720px;overflow:hidden;transform-origin:center center;background:url('xmas_bg.jpg') center/cover no-repeat,#0a1e38;}
+  #stage::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(7,22,42,0.45),rgba(4,12,26,0.82));pointer-events:none;z-index:0;}
+  #snow{position:absolute;inset:0;pointer-events:none;z-index:1;}
+  .screen{position:absolute;inset:0;display:none;z-index:2;}
+  .screen.active{display:flex;}
+
+  /* SETUP */
+  #scr-setup{flex-direction:column;align-items:center;justify-content:center;padding:24px;}
+  .card-panel{background:linear-gradient(180deg,rgba(12,34,62,0.93),rgba(7,20,40,0.97));border:2px solid rgba(255,215,110,0.45);border-radius:22px;padding:24px 32px;box-shadow:0 18px 50px rgba(0,0,0,0.68),inset 0 1px 0 rgba(255,255,255,0.18);}
+  .title-h{margin:0 0 6px;font-size:38px;font-weight:900;letter-spacing:1.2px;text-align:center;color:#ffe680;text-shadow:0 3px 12px rgba(0,0,0,0.7);}
+  .sub-p{margin:0 0 16px;text-align:center;color:#cde8ff;font-size:15px;line-height:1.35;}
+  .setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;width:720px;}
+  .opt-row{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:10px 14px;}
+  .opt-lbl{font-weight:700;font-size:16px;color:#e6f4ff;}
+  .btn{border:2px solid rgba(255,255,255,0.28);border-radius:12px;padding:10px 16px;font-size:15px;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(180deg,#1a4878,#0f2d4f);transition:transform 0.12s,box-shadow 0.12s,border-color 0.12s;}
+  .btn:disabled{opacity:0.42;cursor:default;}
+  .btn-gold{background:linear-gradient(180deg,#e53935,#9e1b1b);border-color:#ffd54f;color:#fff;}
+  .btn-green{background:linear-gradient(180deg,#2e7d32,#184d1b);border-color:#81c784;color:#fff;}
+  .f-item.focused,.f-item:focus{outline:none !important;border-color:#ffe76b !important;box-shadow:0 0 0 3px #ffe76b,0 0 16px rgba(255,231,107,0.85) !important;transform:none !important;}
+  .setup-actions{display:flex;gap:16px;justify-content:center;margin-top:18px;}
+
+  /* GAME LAYOUT (Festive Christmas Sets and Runs Redesign) */
+  #scr-game{flex-direction:column;padding:10px 14px 12px;gap:8px;}
+  .top-bar{display:flex;gap:10px;align-items:center;z-index:4;}
+  .players-bar{flex:1;display:flex;gap:10px;}
+  .p-card{position:relative;flex:1;background:linear-gradient(180deg,#d81b2a 0%,#9e0e19 60%,#740811 100%);border:2.5px solid rgba(255,235,190,0.8);border-radius:16px;padding:8px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:0 6px 16px rgba(0,0,0,0.5),inset 0 2px 0 rgba(255,255,255,0.45);}
+  .p-card::before{content:'';position:absolute;top:-4px;left:12px;right:12px;height:7px;background:#fff;border-radius:10px;box-shadow:0 2px 4px rgba(0,0,0,0.25);pointer-events:none;}
+  .p-card.active{border-color:#ffe76b;background:linear-gradient(180deg,#ef2b3b 0%,#b71220 60%,#880a14 100%);box-shadow:0 0 0 2px #ffe76b,0 0 20px rgba(255,231,107,0.6),inset 0 2px 0 rgba(255,255,255,0.55);}
+  .p-top{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:16px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.5);}
+  .p-sub{display:flex;justify-content:space-between;font-size:12.5px;color:#ffe6e6;font-weight:800;}
+  .p-phase{color:#ffe680;font-size:12.5px;font-weight:900;}
+  #btn-game-menu{background:linear-gradient(180deg,#52e069 0%,#249e38 55%,#146822 100%) !important;border:2.5px solid #d7ffd9 !important;border-radius:18px !important;padding:11px 22px !important;font-size:17px !important;font-weight:900 !important;box-shadow:0 6px 16px rgba(0,0,0,0.45),inset 0 2px 0 rgba(255,255,255,0.55) !important;color:#fff !important;text-shadow:0 1px 2px rgba(0,0,0,0.5);}
+
+  .mid-area{flex:1;display:flex;gap:12px;min-height:0;z-index:3;}
+  .left-piles{width:274px;display:flex;flex-direction:column;gap:7px;position:relative;}
+  .p10-candy-box{position:relative;border-radius:18px;padding:6px;background:repeating-linear-gradient(-45deg,#e51c24 0 11px,#ffffff 11px 22px);box-shadow:0 10px 26px rgba(0,0,0,0.55);}
+  .p10-candy-box::before{content:'';position:absolute;top:-5px;left:14px;right:14px;height:9px;background:linear-gradient(180deg,#ffffff,#e1f3ff);border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,0.3);z-index:2;pointer-events:none;}
+  .p10-candy-inner{background:linear-gradient(180deg,rgba(13,34,68,0.95),rgba(7,20,42,0.98));border-radius:13px;padding:10px 10px 8px;display:flex;flex-direction:column;gap:7px;}
+  .round-pill{align-self:center;background:linear-gradient(180deg,#e52431,#9c0e19);border:2px solid #ffd54f;border-radius:999px;padding:3px 20px;font-size:15px;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.5);box-shadow:0 3px 10px rgba(0,0,0,0.4);}
+  .pile-row{display:flex;justify-content:center;gap:10px;margin-top:2px;}
+  .pile-btn{width:112px;height:132px;border-radius:14px;border:3px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-weight:900;position:relative;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,0.5),inset 0 2px 0 rgba(255,255,255,0.45);}
+  .pile-draw{background:linear-gradient(180deg,#39c752 0%,#18842a 55%,#0e5219 100%);border-color:#b8ffbe;box-shadow:0 0 16px rgba(72,235,105,0.45),0 6px 16px rgba(0,0,0,0.5);}
+  .pile-lbl{font-size:11px;letter-spacing:0.6px;text-transform:uppercase;opacity:0.95;margin-top:4px;font-weight:900;}
+  .toast-box{background:linear-gradient(180deg,#b81624,#7c0a14);border:2px solid #ffd54f;border-radius:12px;padding:7px 10px;min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:800;color:#fff7d6;line-height:1.25;box-shadow:0 4px 12px rgba(0,0,0,0.4);}
+  .ctrl-col{display:flex;flex-direction:column;gap:6px;z-index:3;}
+  .p10-snowman-decor{position:absolute;bottom:-6px;left:6px;width:155px;height:128px;pointer-events:none;z-index:1;opacity:0.96;}
+
+  /* TABLE LAID-DOWN PHASES (Snow-capped Candy-Cane Frame over Icy Pond) */
+  .table-box{flex:1;position:relative;border-radius:20px;padding:6px;background:repeating-linear-gradient(-45deg,#e51c24 0 12px,#ffffff 12px 24px);box-shadow:0 12px 30px rgba(0,0,0,0.58);display:flex;flex-direction:column;}
+  .table-box::before{content:'';position:absolute;top:-5px;left:20px;right:20px;height:10px;background:linear-gradient(180deg,#ffffff,#dff2ff);border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,0.3);z-index:3;pointer-events:none;}
+  .table-inner{flex:1;position:relative;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:url('xmas_bg.jpg') center 62% / cover no-repeat,#0a2444;}
+  .table-inner::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,rgba(8,28,58,0.22),rgba(4,14,32,0.56));pointer-events:none;z-index:0;}
+  .table-lights{position:relative;z-index:2;display:flex;justify-content:space-around;padding:0 10px;margin-top:-4px;margin-bottom:-2px;pointer-events:none;}
+  .table-lights i{width:9px;height:9px;border-radius:50%;display:inline-block;box-shadow:0 0 8px currentColor;}
+  .table-hdr{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;font-weight:900;color:#fff;}
+  .table-hdr-pill{background:linear-gradient(180deg,#c91827,#830b15);border:2px solid #ffd54f;border-radius:999px;padding:4px 14px;color:#ffe680;box-shadow:0 3px 10px rgba(0,0,0,0.4);}
+  .table-phase-pill{background:linear-gradient(180deg,#9c0e19,#68070f);border:2px solid #ffd54f;border-radius:999px;padding:4px 14px;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,0.4);}
+  .table-groups{position:relative;z-index:2;flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:12px;overflow:hidden;--tw:84px;--th:116px;--tval:30px;--temo:25px;--tsub:10px;}
+  .table-col{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;}
+  .t-empty-pill{background:rgba(8,24,52,0.86);border:1.5px solid rgba(180,225,255,0.45);border-radius:12px;padding:6px 14px;color:#e8f5ff;font-size:13px;font-weight:700;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.4);line-height:1.3;}
+  .t-group{background:rgba(8,24,50,0.82);border:2px solid rgba(255,230,128,0.45);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;gap:4px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,0.45);}
+  .t-group.hittable{border-color:#4fc3f7;box-shadow:0 0 16px rgba(79,195,247,0.75);background:rgba(20,70,130,0.85);}
+  .t-g-lbl{font-size:11px;font-weight:900;color:#ffe680;}
+  .t-g-cards{display:flex;gap:4px;flex-wrap:wrap;}
+
+  /* CARDS */
+  .p-card-ui{width:102px;height:142px;flex-shrink:0;border-radius:15px;border:3.5px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;font-weight:900;box-shadow:0 8px 18px rgba(0,0,0,0.55),inset 0 2px 0 rgba(255,255,255,0.65),inset 0 -3px 8px rgba(0,0,0,0.25);transition:transform 0.12s,box-shadow 0.12s;color:#fff;}
+  .p-card-ui .c-emo{font-size:32px;line-height:1.05;margin:2px 0;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));}
+  .p-card-ui.mini{width:var(--tw,84px);height:var(--th,116px);border-radius:10px;border-width:2px;font-size:18px;cursor:default;box-shadow:0 4px 10px rgba(0,0,0,0.42),inset 0 0 0 1.5px rgba(255,230,128,0.65);}
+  .p-card-ui.mini .c-emo{font-size:var(--temo,25px);margin:1px 0;}
+  .c-R{background:linear-gradient(170deg,#ff5252 0%,#d32f2f 55%,#8e0000 100%);}
+  .c-G{background:linear-gradient(170deg,#52dc66 0%,#229934 55%,#0e5619 100%);}
+  .c-B{background:linear-gradient(170deg,#3bc4ff 0%,#1565c0 55%,#0a306e 100%);}
+  .c-Y{background:linear-gradient(170deg,#ffe066 0%,#f59f00 58%,#b36200 100%);color:#fff;text-shadow:0 2px 4px rgba(0,0,0,0.5);}
+  .c-W{background:linear-gradient(170deg,#ffe066 0%,#f59f00 55%,#b36200 100%);text-shadow:0 2px 4px rgba(0,0,0,0.6);}
+  .c-S{background:linear-gradient(170deg,#78909c 0%,#37474f 60%,#1c262b 100%);}
+  .c-val{font-size:40px;line-height:1;text-shadow:0 2px 4px rgba(0,0,0,0.45);}
+  .c-sub{font-size:12px;font-weight:900;letter-spacing:0.6px;margin-top:2px;opacity:0.98;text-shadow:0 1px 2px rgba(0,0,0,0.45);}
+  .p-card-ui.mini .c-val{font-size:var(--tval,30px);}
+  .p-card-ui.mini .c-sub{font-size:var(--tsub,10px);margin-top:1px;}
+  .p-card-ui.selected{transform:translateY(-12px);border-color:#ffe76b;box-shadow:0 0 0 3px #4fc3f7,0 12px 24px rgba(79,195,247,0.7);}
+
+  .hand-bar{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,rgba(8,26,56,0.92),rgba(5,16,38,0.97));border:2.5px solid rgba(255,215,110,0.65);border-radius:18px;padding:8px 12px 10px;min-height:160px;z-index:3;box-shadow:0 10px 28px rgba(0,0,0,0.6),inset 0 2px 0 rgba(255,255,255,0.2);}
+
+  /* MODALS */
+  .modal{position:absolute;inset:0;background:rgba(3,10,22,0.86);display:none;align-items:center;justify-content:center;z-index:40;}
+  .modal.open{display:flex;}
+  .modal-card{min-width:460px;max-width:640px;text-align:center;border:2.5px solid #ffd54f !important;border-radius:22px !important;padding:24px 28px !important;box-shadow:0 22px 54px rgba(0,0,0,0.82) !important;}
+#modal-pause .modal-card{min-width:520px;max-width:620px;background:linear-gradient(175deg,#13254a 0%,#091328 100%) !important;}
+#modal-pause .modal-btns{display:flex !important;flex-direction:column;gap:11px;margin-top:12px;}
+#modal-pause .p-sec{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:10px 12px;width:100%;box-sizing:border-box;}
+#modal-pause .p-lbl{font-size:11px;font-weight:900;letter-spacing:0.9px;text-transform:uppercase;color:#ffe47a;text-align:left;margin:0 0 8px 2px;}
+#modal-pause .p-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;}
+#modal-pause .p-row3{display:grid;grid-template-columns:1fr 1.8fr 1fr;gap:8px;width:100%;margin-bottom:8px;}
+#modal-pause .btn{width:100%;margin:0;padding:10px 12px;border-radius:11px;font-size:14.5px;}
+#modal-pause #btn-exit-arcade{background:linear-gradient(180deg,#8e1e2b 0%,#591019 100%);border-color:rgba(255,175,185,0.45);}
+  .modal-btns{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+  .score-tbl{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px;}
+  .score-tbl th,.score-tbl td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,0.14);text-align:left;}
+  .score-tbl th{color:#ffe680;}
+
+  /* Portrait phone layout (fills 100% of portrait screen; TV landscape 1280x720 untouched) */
+  html.portrait-mode #snow{width:100%;height:100%;}
+  html.portrait-mode #scr-setup .card-panel{width:560px;padding:18px;}
+  html.portrait-mode .setup-grid{grid-template-columns:1fr;width:100%;gap:10px;}
+  html.portrait-mode #scr-setup{padding-top:44px;}
+  html.portrait-mode #scr-game{padding:44px 10px 14px;gap:8px;}
+  html.portrait-mode .top-bar{flex-wrap:wrap;gap:6px;}
+  html.portrait-mode .players-bar{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  html.portrait-mode .mid-area{flex-direction:column;gap:8px;}
+  html.portrait-mode .left-piles{width:100%;flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:8px;}
+  html.portrait-mode .p10-snowman-decor{display:none;}
+  html.portrait-mode .p10-candy-box{flex:1;}
+  html.portrait-mode .ctrl-col{flex:1;justify-content:center;}
+  html.portrait-mode .table-box{min-height:220px;}
+  html.portrait-mode .hand-bar{flex-wrap:wrap;min-height:118px;gap:6px;padding:8px;}
+  html.portrait-mode .p-card-ui{width:78px;height:110px;}
+  html.portrait-mode .p-card-ui .c-val{font-size:30px;}
+  html.portrait-mode .p-card-ui .c-emo{font-size:24px;}
+  html.portrait-mode .modal-card{min-width:0;width:540px;}
+</style>
+<script src="xmas_music.js"></script>
+
+<style id="xmas-btn-glow-focus">
+button.f-item.focused:not(.opt-row):not(.bgsel):not(.set-row),
+.hud-btn.focused, .m-btn.focused, .win-btn.focused {
+  transform: scale(1.07) !important;
+  filter: drop-shadow(0 0 6px #ffe76b) drop-shadow(0 0 20px rgba(255, 231, 107, 0.96)) !important;
+}
+</style>
+<style id="portrait-vc27">
+html.portrait-mode #scr-setup .setup-grid{grid-template-columns:1fr !important;width:100% !important;}
+html.portrait-mode #scr-setup .setup-grid > .opt-row{grid-column:auto !important;}
+html.portrait-mode #scr-setup .card-panel{width:576px !important;box-sizing:border-box !important;padding:20px 16px !important;}
+html.portrait-mode #scr-setup .sub-p{font-size:18px !important;line-height:1.35 !important;}
+html.portrait-mode #scr-setup .opt-row{min-height:64px !important;}
+html.portrait-mode #scr-setup .opt-lbl{font-size:20px !important;}
+html.portrait-mode #scr-setup .opt-row .btn{min-height:52px !important;min-width:190px !important;font-size:18px !important;}
+html.portrait-mode #scr-setup .setup-actions{display:grid !important;grid-template-columns:1fr 1fr !important;gap:12px !important;width:100% !important;margin-top:14px !important;}
+html.portrait-mode #scr-setup .setup-actions .btn{width:100% !important;min-height:60px !important;font-size:19px !important;margin:0 !important;}
+html.portrait-mode #scr-setup .setup-actions .btn:last-child{grid-column:1 / -1 !important;min-height:68px !important;font-size:23px !important;}
+html.portrait-mode .modal .modal-card{width:576px !important;max-width:576px !important;min-width:0 !important;box-sizing:border-box !important;max-height:94% !important;overflow-y:auto !important;}
+html.portrait-mode .modal .modal-card .btn{min-height:52px !important;font-size:18px !important;}
+html.portrait-mode .modal .modal-card .sub-p{font-size:18px !important;}
+html.portrait-mode #modal-rules .modal-card{font-size:17px !important;}
+html.portrait-mode .score-tbl{font-size:17px !important;}
+</style>
+<style id="portrait-vc28">
+/* pause, rules, win: full-height sheet over the page's own art */
+html.portrait-mode #modal-pause,html.portrait-mode #modal-rules,html.portrait-mode #modal-win{background:linear-gradient(180deg,rgba(3,10,22,.30) 0%,rgba(3,10,22,.62) 60%,rgba(3,10,22,.80) 100%),url('xmas_bg.jpg') center/cover no-repeat !important;align-items:stretch !important;justify-content:center !important;}
+html.portrait-mode #modal-pause .modal-card,html.portrait-mode #modal-rules .modal-card,html.portrait-mode #modal-win .modal-card{background:linear-gradient(180deg,rgba(19,37,74,.80),rgba(9,19,40,.88)) !important;width:auto !important;min-width:0 !important;max-width:none !important;max-height:none !important;box-sizing:border-box !important;display:flex !important;flex-direction:column !important;justify-content:center !important;gap:30px !important;overflow-y:auto !important;margin:84px 16px 40px !important;height:calc(100% - 124px) !important;padding:34px 24px !important;}
+html.portrait-mode #modal-pause .title-h,html.portrait-mode #modal-rules .title-h,html.portrait-mode #modal-win .title-h{font-size:48px !important;line-height:1.15 !important;margin:0 0 6px !important;}
+html.portrait-mode #modal-pause .sub-p,html.portrait-mode #modal-rules .sub-p,html.portrait-mode #modal-win .sub-p{font-size:22px !important;line-height:1.4 !important;}
+html.portrait-mode #modal-pause .modal-btns,html.portrait-mode #modal-rules .modal-btns,html.portrait-mode #modal-win .modal-btns{gap:18px !important;margin-top:10px !important;}
+html.portrait-mode #modal-pause .btn,html.portrait-mode #modal-rules .btn,html.portrait-mode #modal-win .btn{min-height:92px !important;font-size:24px !important;white-space:normal !important;line-height:1.15 !important;}
+html.portrait-mode #modal-pause .p-row2 .btn,html.portrait-mode #modal-pause .p-row3 .btn{font-size:21px !important;padding-left:8px !important;padding-right:8px !important;}
+html.portrait-mode #modal-pause .p-lbl{font-size:18px !important;margin-bottom:10px !important;}
+html.portrait-mode #modal-pause .p-row2,html.portrait-mode #modal-pause .p-row3{gap:12px !important;margin-bottom:12px !important;}
+html.portrait-mode #modal-pause .p-sec{margin-bottom:12px !important;}
+html.portrait-mode #modal-rules .modal-card > div:not(.modal-btns){font-size:23px !important;row-gap:16px !important;column-gap:14px !important;}
+html.portrait-mode #modal-rules .modal-card > div:not(.modal-btns) > div{font-size:23px !important;padding:6px 0 !important;}
+html.portrait-mode #modal-win .score-tbl{font-size:23px !important;}
+html.portrait-mode #modal-win .score-tbl td,html.portrait-mode #modal-win .score-tbl th{padding:12px 8px !important;}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <canvas id="snow" width="1280" height="720"></canvas>
+
+    <!-- SETUP -->
+    <section id="scr-setup" class="screen active">
+      <div class="card-panel">
+        <h1 class="title-h">&#10052; CHRISTMAS SETS AND RUNS &#10052;</h1>
+        <p class="sub-p">Complete all Phases in order by collecting Sets, Runs, and Colors! Lowest total score wins!</p>
+        <div class="setup-grid">
+          <div class="opt-row">
+            <span class="opt-lbl">Total Players</span>
+            <button class="btn f-item" id="opt-total">2 Players</button>
+          </div>
+          <div class="opt-row">
+            <span class="opt-lbl">Human Players</span>
+            <button class="btn f-item" id="opt-humans">1 Human</button>
+          </div>
+          <div class="opt-row">
+            <span class="opt-lbl">Game Length</span>
+            <button class="btn f-item" id="opt-mode">Full 10 Phases</button>
+          </div>
+          <div class="opt-row">
+            <span class="opt-lbl">Holiday Sound</span>
+            <button class="btn f-item" id="opt-sound">Sound: ON</button>
+          </div>
+        </div>
+        <div class="setup-actions">
+          <button class="btn f-item" id="btn-back-arcade">Back to Arcade</button>
+          <button class="btn f-item" id="btn-rules">Phase Guide</button>
+          <button class="btn btn-gold f-item" id="btn-start-p10">START GAME</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME -->
+    <section id="scr-game" class="screen">
+      <div class="top-bar">
+        <div class="players-bar" id="players-bar"></div>
+        <button class="btn f-item" id="btn-game-menu" style="min-width:125px;">&#9881; Menu</button>
+      </div>
+      <div class="mid-area">
+        <div class="left-piles">
+          <div class="p10-candy-box">
+            <div class="p10-candy-inner">
+              <div class="round-pill" id="round-lbl">Round 1</div>
+              <div class="pile-row">
+                <button class="pile-btn pile-draw f-item" id="btn-draw-deck">
+                  <div style="font-size:32px;line-height:1;">&#127876;</div>
+                  <div style="font-size:16px;margin-top:2px;">DRAW</div>
+                  <div class="pile-lbl" id="deck-cnt">88 left</div>
+                </button>
+                <button class="pile-btn f-item" id="btn-draw-disc">
+                  <div id="disc-top" style="font-size:32px;line-height:1;">-</div>
+                  <div class="pile-lbl" id="disc-lbl">TAKE TOP</div>
+                </button>
+              </div>
+              <div class="toast-box" id="toast">Draw a card!</div>
+            </div>
+          </div>
+          <div class="ctrl-col">
+            <button class="btn btn-green f-item" id="btn-lay-phase" style="display:none;">Lay Down Phase!</button>
+            <button class="btn btn-green f-item" id="btn-hit-table" style="display:none;">Add to Table!</button>
+            <button class="btn btn-gold f-item" id="btn-discard-sel" style="display:none;">Discard Selected</button>
+          </div>
+        </div>
+        <div class="table-col">
+          <div class="table-hdr">
+            <span class="table-hdr-pill">Laid-Down Phases on Table (Hit cards here after laying down!)</span>
+            <span class="table-phase-pill" id="my-phase-goal">Phase 1: 2 Sets of 3</span>
+          </div>
+          <div class="t-empty-pill" id="table-empty-note">No phases laid down yet this round. Complete your Phase first, then you can hit cards onto any laid-down group!</div>
+          <div class="table-box">
+            <div class="table-inner">
+              <canvas id="p10-rink-penguins" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;"></canvas>
+              <div class="table-lights">
+                <i style="color:#ff3b3b;background:#ff3b3b"></i><i style="color:#44e562;background:#44e562"></i>
+                <i style="color:#ffe124;background:#ffe124"></i><i style="color:#3bc4ff;background:#3bc4ff"></i>
+                <i style="color:#ff3b3b;background:#ff3b3b"></i><i style="color:#44e562;background:#44e562"></i>
+                <i style="color:#ffe124;background:#ffe124"></i><i style="color:#3bc4ff;background:#3bc4ff"></i>
+                <i style="color:#ff3b3b;background:#ff3b3b"></i><i style="color:#44e562;background:#44e562"></i>
+                <i style="color:#ffe124;background:#ffe124"></i><i style="color:#3bc4ff;background:#3bc4ff"></i>
+              </div>
+              <div class="table-groups" id="table-groups"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hand-bar" id="hand"></div>
+    </section>
+
+    <!-- MODALS -->
+    <div class="modal" id="modal-pass">
+      <div class="card-panel modal-card">
+        <h2 class="title-h" style="font-size:30px;" id="pass-title">Pass the Remote!</h2>
+        <p class="sub-p" id="pass-msg">Hand the remote to the next player and press OK.</p>
+        <div class="modal-btns"><button class="btn btn-green f-item" id="btn-pass-ok">I'm Ready!</button></div>
+      </div>
+    </div>
+
+    <div class="modal" id="modal-skip">
+      <div class="card-panel modal-card">
+        <h2 class="title-h" style="font-size:28px;">Choose Player to Skip</h2>
+        <p class="sub-p">Pick an opponent who hasn't been skipped yet:</p>
+        <div class="modal-btns" id="skip-btns"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="modal-round">
+      <div class="card-panel modal-card">
+        <h2 class="title-h" style="font-size:30px;" id="round-title">Round Complete!</h2>
+        <p class="sub-p" id="round-sub"></p>
+        <table class="score-tbl" id="round-tbl"></table>
+        <div class="modal-btns"><button class="btn btn-gold f-item" id="btn-next-round">Next Round</button></div>
+      </div>
+    </div>
+
+    <div class="modal" id="modal-rules">
+      <div class="card-panel modal-card" style="max-width:660px;">
+        <h2 class="title-h" style="font-size:28px;">The 10 Official Phases</h2>
+        <div style="text-align:left;font-size:13.5px;line-height:1.45;color:#e6f4ff;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:10px 0;">
+          <div><b>1:</b> 2 Sets of 3</div><div><b>6:</b> 1 Run of 9</div>
+          <div><b>2:</b> 1 Set of 3 + 1 Run of 4</div><div><b>7:</b> 2 Sets of 4</div>
+          <div><b>3:</b> 1 Set of 4 + 1 Run of 4</div><div><b>8:</b> 7 Cards of 1 Color</div>
+          <div><b>4:</b> 1 Run of 7</div><div><b>9:</b> 1 Set of 5 + 1 Set of 2</div>
+          <div><b>5:</b> 1 Run of 8</div><div><b>10:</b> 1 Set of 5 + 1 Set of 3</div>
+        </div>
+        <p class="sub-p" style="margin-bottom:6px;"><b>Wild (★)</b> = any number or color &middot; <b>Skip (⊘)</b> = skip an opponent's turn.<br>Scoring: 1–9 = 5 pts &middot; 10–12 = 10 pts &middot; Skip = 15 pts &middot; Wild = 25 pts.</p>
+        <div class="modal-btns"><button class="btn btn-gold f-item" id="btn-rules-close">Got It!</button></div>
+      </div>
+    </div>
+
+    <div class="modal" id="modal-pause">
+      <div class="card-panel modal-card">
+        <h2 class="title-h" style="font-size:30px;">PAUSED</h2>
+        <div class="modal-btns">
+          <div class="p-sec">
+            <div class="p-lbl">Match &amp; Rules</div>
+            <div class="p-row2" style="margin-bottom:8px;">
+              <button class="btn btn-gold f-item" id="btn-resume">Resume Game</button>
+              <button class="btn f-item" id="btn-new-game">New Game / Setup</button>
+            </div>
+            <button class="btn f-item" id="btn-pause-rules">Phase Guide</button>
+          </div>
+          <div class="p-sec">
+            <div class="p-lbl">Audio &amp; Music</div>
+            <div class="p-row3">
+              <button class="btn f-item" id="btn-music-dn">Vol -</button>
+              <button class="btn f-item" id="btn-music-tog">Music: 80%</button>
+              <button class="btn f-item" id="btn-music-up">Vol +</button>
+            </div>
+            <div class="p-row2">
+              <button class="btn f-item" id="btn-pause-sound">Sound: ON</button>
+              <button class="btn f-item" id="btn-music-next">Next Song (1/38)</button>
+            </div>
+          </div>
+          <button class="btn f-item" id="btn-exit-arcade">Back to Arcade</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="modal-win">
+      <div class="card-panel modal-card">
+        <h2 class="title-h" style="font-size:34px;" id="win-title">&#127876; WINNER! &#127876;</h2>
+        <p class="sub-p" id="win-msg"></p>
+        <table class="score-tbl" id="win-tbl"></table>
+        <div class="modal-btns">
+          <button class="btn btn-gold f-item" id="btn-win-again">Play Again</button>
+          <button class="btn f-item" id="btn-win-setup">Setup</button>
+          <button class="btn f-item" id="btn-win-arcade">Back to Arcade</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var p2pRole = 'off', p2pSeat = 0, p2pBroadcast = null, p2pSendAct = null;
+  function $(id) { return document.getElementById(id); }
+  function fitStage() {
+    var st = $('stage'), iw = window.innerWidth, ih = window.innerHeight;
+    if (ih > iw) {
+      document.documentElement.classList.add('portrait-mode');
+      var pw = 600, ph = Math.max(820, Math.round(600 * ih / iw));
+      st.style.width = pw + 'px';
+      st.style.height = ph + 'px';
+      var sn = $('snow'); if (sn) { sn.width = pw; sn.height = ph; }
+      st.style.transform = 'scale(' + (iw / pw) + ')';
+    } else {
+      document.documentElement.classList.remove('portrait-mode');
+      st.style.width = '1280px';
+      st.style.height = '720px';
+      var sn = $('snow'); if (sn) { sn.width = 1280; sn.height = 720; }
+      st.style.transform = 'scale(' + (iw / 1280) + ',' + (ih / 720) + ')';
+    }
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  // Falling snow
+  var sctx = $('snow').getContext('2d'), flakes = [];
+  for (var fi = 0; fi < 55; fi++) flakes.push({ x: Math.random() * 1280, y: Math.random() * 720, r: 1.5 + Math.random() * 2.5, v: 0.6 + Math.random() * 1.1, dx: (Math.random() - 0.5) * 0.5 });
+  function tickSnow() {
+    var sw = $('snow').width, sh = $('snow').height; sctx.clearRect(0, 0, sw, sh);
+    sctx.fillStyle = 'rgba(255,255,255,0.75)';
+    sctx.beginPath();
+    flakes.forEach(function (f) {
+      f.y += f.v; f.x += f.dx;
+      if (f.y > sh) { f.y = -5; f.x = Math.random() * sw; }
+      sctx.moveTo(f.x, f.y); sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    });
+    sctx.fill();
+    requestAnimationFrame(tickSnow);
+  }
+  requestAnimationFrame(tickSnow);
+
+  var cfg = { total: 2, humans: 1, mode: 'full', sound: true };
+  try { var sv = JSON.parse(localStorage.getItem('xmas_p10_cfg') || 'null'); if (sv) Object.assign(cfg, sv); } catch (e) {}
+  function saveCfg() { try { localStorage.setItem('xmas_p10_cfg', JSON.stringify(cfg)); } catch (e) {} }
+
+  var actx = null;
+  function beep(freq, dur, type) {
+    if (!cfg.sound) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      var o = actx.createOscillator(), g = actx.createGain();
+      var _ui = !type && (dur || 0.09) <= 0.06; if (_ui) { dur = 0.035; freq = freq * 1.5; }   /* vc23: soft short UI tick */
+      o.type = type || (_ui ? 'triangle' : 'sine'); o.frequency.value = freq;
+      g.gain.setValueAtTime(0.001, actx.currentTime);
+      g.gain.linearRampToValueAtTime(_ui ? 0.05 : 0.13, actx.currentTime + (_ui ? 0.003 : 0.01));
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + (dur || 0.09));
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + (dur || 0.09) + 0.02);
+    } catch (e) {}
+  }
+
+  // Official 10 Phases
+  var PHASES = {
+    1:  { name: '2 Sets of 3', reqs: [{ t: 'set', n: 3 }, { t: 'set', n: 3 }] },
+    2:  { name: '1 Set of 3 + 1 Run of 4', reqs: [{ t: 'set', n: 3 }, { t: 'run', n: 4 }] },
+    3:  { name: '1 Set of 4 + 1 Run of 4', reqs: [{ t: 'set', n: 4 }, { t: 'run', n: 4 }] },
+    4:  { name: '1 Run of 7', reqs: [{ t: 'run', n: 7 }] },
+    5:  { name: '1 Run of 8', reqs: [{ t: 'run', n: 8 }] },
+    6:  { name: '1 Run of 9', reqs: [{ t: 'run', n: 9 }] },
+    7:  { name: '2 Sets of 4', reqs: [{ t: 'set', n: 4 }, { t: 'set', n: 4 }] },
+    8:  { name: '7 Cards of 1 Color', reqs: [{ t: 'color', n: 7 }] },
+    9:  { name: '1 Set of 5 + 1 Set of 2', reqs: [{ t: 'set', n: 5 }, { t: 'set', n: 2 }] },
+    10: { name: '1 Set of 5 + 1 Set of 3', reqs: [{ t: 'set', n: 5 }, { t: 'set', n: 3 }] }
+  };
+  function phaseSeq() {
+    if (cfg.mode === 'quick5') return [1, 2, 3, 4, 5];
+    if (cfg.mode === 'even') return [2, 4, 6, 8, 10];
+    return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  }
+
+  function renderSetup() {
+    if (cfg.humans > cfg.total) cfg.humans = cfg.total;
+    $('opt-total').textContent = cfg.total + ' Players';
+    $('opt-humans').textContent = cfg.humans + (cfg.humans === 1 ? ' Human' : ' Humans');
+    $('opt-mode').textContent = cfg.mode === 'quick5' ? 'Quick 5 Phases' : (cfg.mode === 'even' ? 'Even Phases (5)' : 'Full 10 Phases');
+    $('opt-sound').textContent = 'Sound: ' + (cfg.sound ? 'ON' : 'OFF');
+    $('btn-pause-sound').textContent = 'Sound: ' + (cfg.sound ? 'ON' : 'OFF');
+  }
+  $('opt-total').addEventListener('click', function () { beep(520, 0.06); cfg.total = cfg.total === 4 ? 2 : cfg.total + 1; if (cfg.humans > cfg.total) cfg.humans = cfg.total; saveCfg(); renderSetup(); });
+  $('opt-humans').addEventListener('click', function () { beep(520, 0.06); cfg.humans = (cfg.humans % cfg.total) + 1; saveCfg(); renderSetup(); });
+  $('opt-mode').addEventListener('click', function () { beep(520, 0.06); cfg.mode = cfg.mode === 'full' ? 'quick5' : (cfg.mode === 'quick5' ? 'even' : 'full'); saveCfg(); renderSetup(); });
+  $('opt-sound').addEventListener('click', function () { cfg.sound = !cfg.sound; beep(520, 0.06); saveCfg(); renderSetup(); });
+  $('btn-back-arcade').addEventListener('click', function () { window.location.href = 'index.html'; });
+  $('btn-rules').addEventListener('click', function () { beep(520, 0.06); $('modal-rules').classList.add('open'); setTimeout(focusFirst, 25); });
+  $('btn-rules-close').addEventListener('click', function () { beep(520, 0.06); $('modal-rules').classList.remove('open'); setTimeout(focusFirst, 25); });
+  $('btn-start-p10').addEventListener('click', function () { beep(660, 0.1); startMatch(); });
+
+  var G = null, curScreen = 'setup';
+  function showScreen(s) {
+    curScreen = s;
+    $('scr-setup').classList.toggle('active', s === 'setup');
+    $('scr-game').classList.toggle('active', s === 'game');
+    setTimeout(focusFirst, 25);
+  }
+  function activeModal() {
+    var ids = ['modal-win', 'modal-round', 'modal-skip', 'modal-rules', 'modal-pause', 'modal-pass'];
+    for (var i = 0; i < ids.length; i++) if ($(ids[i]).classList.contains('open')) return ids[i];
+    return null;
+  }
+  function closeModals() {
+    ['modal-win', 'modal-round', 'modal-skip', 'modal-rules', 'modal-pause', 'modal-pass'].forEach(function (m) { $(m).classList.remove('open'); });
+  }
+  function focusables() {
+    var m = activeModal(), root = m ? $(m) : $('scr-' + curScreen);
+    if (!root) return [];
+    return Array.prototype.slice.call(root.querySelectorAll('.f-item')).filter(function (el) { return !el.disabled && el.style.display !== 'none' && el.offsetParent !== null; });
+  }
+  function setFocus(el) {
+    document.querySelectorAll('.f-item.focused').forEach(function (x) { x.classList.remove('focused'); });
+    if (el) { el.classList.add('focused'); try { el.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function focusFirst() {
+    var l = focusables();
+    if (curScreen === 'game' && !activeModal() && G) {
+      if (G.step === 'DRAW') { setFocus($('btn-draw-deck')); return; }
+      var hc = document.querySelector('#hand .p-card-ui');
+      if (hc) { setFocus(hc); return; }
+    }
+    if (l.length) setFocus(l[0]);
+  }
+  function moveFocus(dx, dy) {
+    var list = focusables(); if (!list.length) return;
+    var cur = document.querySelector('.f-item.focused');
+    if (!cur || list.indexOf(cur) < 0) { setFocus(list[0]); return; }
+    var cr = cur.getBoundingClientRect(), cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2, best = null, bs = 1e9;
+    list.forEach(function (el) {
+      if (el === cur) return;
+      var r = el.getBoundingClientRect(), vx = r.left + r.width / 2 - cx, vy = r.top + r.height / 2 - cy;
+      if (dx > 0 && vx <= 8) return; if (dx < 0 && vx >= -8) return;
+      if (dy > 0 && vy <= 8) return; if (dy < 0 && vy >= -8) return;
+      var sc = (dx !== 0 ? Math.abs(vx) : Math.abs(vy)) + (dx !== 0 ? Math.abs(vy) : Math.abs(vx)) * 2.2;
+      if (sc < bs) { bs = sc; best = el; }
+    });
+    if (!best && dy !== 0 && list.length > 1) {
+      var wbs = 1e9;
+      list.forEach(function (el) {
+        if (el === cur) return;
+        var r = el.getBoundingClientRect(), ex = r.left + r.width / 2, ey = r.top + r.height / 2;
+        var sc = (dy > 0 ? ey : -ey) * 1000 + Math.abs(ex - cx);
+        if (sc < wbs) { wbs = sc; best = el; }
+      });
+    }
+    if (best) { beep(480, 0.04); setFocus(best); }
+  }
+
+  function buildDeck() {
+    var cols = ['R', 'G', 'B', 'Y'], d = [], uid = 1;
+    for (var copy = 0; copy < 2; copy++) {
+      cols.forEach(function (c) { for (var n = 1; n <= 12; n++) d.push({ id: uid++, t: 'N', c: c, n: n }); });
+    }
+    for (var w = 0; w < 8; w++) d.push({ id: uid++, t: 'W', c: 'W', n: 0 });
+    for (var s = 0; s < 4; s++) d.push({ id: uid++, t: 'S', c: 'S', n: 0 });
+    for (var i = d.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), tmp = d[i]; d[i] = d[j]; d[j] = tmp; }
+    return d;
+  }
+  function cardPts(c) { return c.t === 'W' ? 25 : (c.t === 'S' ? 15 : (c.n >= 10 ? 10 : 5)); }
+  var P10_EMOS = ['🎅','🦌','🎄','⛄','🎁','🔔','🌟','🧦','🍪','🛷','🕯️','🧝'];
+  function p10Emoji(c) {
+    if (c.t === 'W') return '🎄';
+    if (c.t === 'S') return '⛄';
+    var ci = { R: 0, G: 3, B: 6, Y: 9 }[c.c] || 0;
+    return P10_EMOS[(ci + c.n - 1) % P10_EMOS.length];
+  }
+  function cardHtml(c, mini) {
+    var cls = 'p-card-ui ' + (mini ? 'mini ' : '') + 'c-' + c.c;
+    var val = c.t === 'W' ? '★' : (c.t === 'S' ? '⊘' : c.n);
+    var emo = p10Emoji(c);
+    var sub = c.t === 'W' ? (c.asVal ? ('WILD ' + c.asVal) : 'WILD') : (c.t === 'S' ? 'SKIP' : ({ R: 'RED', G: 'GREEN', B: 'BLUE', Y: 'GOLD' }[c.c]));
+    return '<div class="' + cls + '"><div class="c-val">' + val + '</div><div class="c-emo">' + emo + '</div><div class="c-sub">' + sub + '</div></div>';
+  }
+
+  // Exact Phase Solver: returns array of groups [{type:'set'|'run'|'color', cards:[...], meta:...}] or null
+  function findPhaseSolution(hand, phaseNum) {
+    var reqs = PHASES[phaseNum].reqs;
+    var avail = hand.filter(function (c) { return c.t !== 'S'; });
+    var wilds = avail.filter(function (c) { return c.t === 'W'; });
+    var nums = avail.filter(function (c) { return c.t === 'N'; });
+
+    function candidatesFor(req, remNums, remWilds) {
+      var out = [];
+      if (req.t === 'set') {
+        for (var v = 1; v <= 12; v++) {
+          var matching = remNums.filter(function (c) { return c.n === v; });
+          if (matching.length === 0) continue;
+          if (matching.length + remWilds.length >= req.n) {
+            var takeN = Math.min(matching.length, req.n);
+            var takeW = req.n - takeN;
+            var used = matching.slice(0, takeN).concat(remWilds.slice(0, takeW));
+            var tagged = used.map(function (x) { return x.t === 'W' ? Object.assign({}, x, { asVal: v }) : x; }); out.push({ type: 'set', val: v, cards: tagged, usedIds: used.map(function (x) { return x.id; }) });
+          }
+        }
+      } else if (req.t === 'run') {
+        for (var start = 1; start <= 13 - req.n; start++) {
+          var end = start + req.n - 1, used = [], ordered = [], needW = 0, ok = true;
+          for (var val = start; val <= end; val++) {
+            var found = remNums.find(function (c) { return c.n === val; });
+            if (found) { used.push(found); ordered.push(found); }
+            else {
+              if (needW < remWilds.length) {
+                var wc = Object.assign({}, remWilds[needW++], { asVal: val });
+                ordered.push(wc);
+              } else { ok = false; break; }
+            }
+          }
+          if (ok && used.length >= 1) {
+            var uIds = ordered.map(function (x) { return x.id; });
+            var idMap = {}; uIds.forEach(function (id) { idMap[id] = true; });
+            var leftover = remNums.filter(function (c) { return !idMap[c.id] && c.t === 'N'; });
+            var hitScore = 0;
+            leftover.forEach(function (c) {
+              if (c.n === start - 1 || c.n === end + 1) hitScore += 10;
+              else if (c.n === start - 2 || c.n === end + 2) hitScore += 3;
+            });
+            // Slightly prefer placing wilds on the high end when tied
+            var highBias = (ordered[ordered.length - 1].t === 'W' ? 1 : 0);
+            out.push({ type: 'run', min: start, max: end, cards: ordered, usedIds: uIds, _score: hitScore * 10 + highBias });
+          }
+        }
+        out.sort(function (a, b) { return b._score - a._score; });
+      } else if (req.t === 'color') {
+        ['R', 'G', 'B', 'Y'].forEach(function (col) {
+          var matching = remNums.filter(function (c) { return c.c === col; });
+          if (matching.length >= 1 && matching.length + remWilds.length >= req.n) {
+            var takeN = Math.min(matching.length, req.n);
+            var takeW = req.n - takeN;
+            var used = matching.slice(0, takeN).concat(remWilds.slice(0, takeW));
+            out.push({ type: 'color', col: col, cards: used, usedIds: used.map(function (x) { return x.id; }) });
+          }
+        });
+      }
+      return out;
+    }
+
+    function solve(idx, remNums, remWilds) {
+      if (idx >= reqs.length) return [];
+      var cands = candidatesFor(reqs[idx], remNums, remWilds);
+      for (var i = 0; i < cands.length; i++) {
+        var g = cands[i], idSet = {};
+        g.usedIds.forEach(function (id) { idSet[id] = true; });
+        var nextNums = remNums.filter(function (c) { return !idSet[c.id]; });
+        var nextWilds = remWilds.filter(function (c) { return !idSet[c.id]; });
+        var rest = solve(idx + 1, nextNums, nextWilds);
+        if (rest !== null) return [g].concat(rest);
+      }
+      return null;
+    }
+    return solve(0, nums, wilds);
+  }
+
+  function canHitGroup(card, grp) {
+    if (card.t === 'S') return false;
+    if (card.t === 'W') return true;
+    if (grp.type === 'set') return card.n === grp.val;
+    if (grp.type === 'color') return card.c === grp.col;
+    if (grp.type === 'run') return card.n === grp.min - 1 || card.n === grp.max + 1;
+    return false;
+  }
+
+  function applyHit(card, grp) {
+    if (grp.type === 'run') {
+      if (card.t === 'W') {
+        if (grp.max < 12) { grp.max++; grp.cards.push(Object.assign({}, card, { asVal: grp.max })); }
+        else if (grp.min > 1) { grp.min--; grp.cards.unshift(Object.assign({}, card, { asVal: grp.min })); }
+        else grp.cards.push(card);
+      } else if (card.n === grp.min - 1) {
+        grp.min--; grp.cards.unshift(card);
+      } else {
+        grp.max++; grp.cards.push(card);
+      }
+    } else {
+      grp.cards.push(card);
+    }
+  }
+
+  function startMatch() {
+    closeModals();
+    var seq = phaseSeq(), players = [];
+    for (var i = 0; i < cfg.total; i++) {
+      var isBot = i >= cfg.humans;
+      var defN = isBot ? ('Elf Bot ' + (i - cfg.humans + 1)) : (cfg.humans === 1 ? 'You' : 'Player ' + (i + 1));
+      var prof = window.XmasProfiles ? window.XmasProfiles.getProfile(i) : null;
+      players.push({
+        idx: i,
+        name: window.XmasProfiles ? window.XmasProfiles.getName(i, defN) : defN,
+        avatar: prof,
+        bot: isBot,
+        hand: [],
+        score: 0,
+        phaseIdx: 0,
+        laidDown: false,
+        skipped: false
+      });
+    }
+    G = { seq: seq, players: players, dealer: 0, round: 1, deck: [], discard: [], table: [], turn: 0, step: 'DRAW', selIdx: -1, over: false, passPending: false };
+    showScreen('game');
+    startRound();
+  }
+
+  function startRound() {
+    G.deck = buildDeck();
+    G.discard = [];
+    G.table = [];
+    G.selIdx = -1;
+    G.players.forEach(function (p) {
+      p.hand = G.deck.splice(0, 10);
+      p.laidDown = false;
+      p.skipped = false;
+      sortHand(p.hand);
+    });
+    G.discard.push(G.deck.pop());
+    G.turn = (G.dealer + 1) % G.players.length;
+    if (G.discard[G.discard.length - 1].t === 'S') {
+      G.players[G.turn].skipped = true;
+      G.turn = (G.turn + 1) % G.players.length;
+    }
+    G.step = 'DRAW';
+    beginTurn('Round ' + G.round + ' started! Draw a card.');
+  }
+
+  function sortHand(hand) {
+    var ord = { R: 1, G: 2, B: 3, Y: 4, W: 5, S: 6 };
+    hand.sort(function (a, b) { return a.n !== b.n ? a.n - b.n : ord[a.c] - ord[b.c]; });
+  }
+
+  function drawFromDeck(p) {
+    if (!G.deck.length) {
+      var top = G.discard.pop();
+      G.deck = G.discard.splice(0);
+      for (var i = G.deck.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = G.deck[i]; G.deck[i] = G.deck[j]; G.deck[j] = t; }
+      G.discard.push(top);
+    }
+    var c = G.deck.pop();
+    p.hand.push(c);
+    sortHand(p.hand);
+    return c;
+  }
+
+  function beginTurn(msg) {
+    var p = G.players[G.turn];
+    if (p.skipped) {
+      p.skipped = false;
+      G.turn = (G.turn + 1) % G.players.length;
+      beginTurn(p.name + ' was skipped! ' + G.players[G.turn].name + "'s turn.");
+      return;
+    }
+    G.step = 'DRAW';
+    G.selIdx = -1;
+    if (!p.bot && cfg.humans > 1 && p2pRole === 'off') {
+      G.passPending = true;
+      renderGame(p.name + "'s turn!");
+      $('pass-title').textContent = 'Pass to ' + p.name + '!';
+      $('pass-msg').textContent = 'Hand the remote to ' + p.name + ' and press OK.';
+      $('modal-pass').classList.add('open');
+      setTimeout(focusFirst, 30);
+      return;
+    }
+    renderGame(msg || (p.name + "'s turn — Draw a card!"));
+    if (p.bot) setTimeout(runBotTurn, 700);
+  }
+
+  function endTurnAfterDiscard(p, card, skipTargetIdx) {
+    G.discard.push(card);
+    if (card.t === 'S' && skipTargetIdx >= 0) {
+      G.players[skipTargetIdx].skipped = true;
+    }
+    G.selIdx = -1;
+    if (p.hand.length === 0) {
+      finishRound(p);
+      return;
+    }
+    G.turn = (G.turn + 1) % G.players.length;
+    beginTurn();
+  }
+
+  function finishRound(winner) {
+    var rows = '<tr><th>Player</th><th>Phase</th><th>Round Pts</th><th>Total Score</th></tr>';
+    var someoneFinishedAll = false;
+    G.players.forEach(function (p) {
+      var rPts = 0;
+      p.hand.forEach(function (c) { rPts += cardPts(c); });
+      p.score += rPts;
+      var advanced = p.laidDown;
+      if (advanced) p.phaseIdx++;
+      if (p.phaseIdx >= G.seq.length) someoneFinishedAll = true;
+      var phTxt = p.phaseIdx >= G.seq.length ? 'ALL DONE!' : ('Phase ' + G.seq[p.phaseIdx] + (advanced ? ' (+1)' : ' (repeat)'));
+      rows += '<tr><td><b>' + p.name + '</b></td><td>' + phTxt + '</td><td>+' + rPts + '</td><td><b>' + p.score + '</b></td></tr>';
+    });
+
+    if (someoneFinishedAll) {
+      G.over = true;
+      var finishers = G.players.filter(function (p) { return p.phaseIdx >= G.seq.length; });
+      finishers.sort(function (a, b) { return a.score - b.score; });
+      var champ = finishers[0];
+      $('win-title').textContent = '🎄 ' + champ.name.toUpperCase() + ' WINS! 🎄';
+      $('win-msg').textContent = champ.name + ' completed all phases with the lowest score (' + champ.score + ' pts)!';
+      $('win-tbl').innerHTML = rows;
+      $('modal-win').classList.add('open');
+      beep(880, 0.14);
+      if (p2pRole === 'host' && p2pBroadcast) p2pBroadcast({ modal: 'win', title: $('win-title').textContent, msg: $('win-msg').textContent, rows: rows }); setTimeout(function () { beep(1100, 0.22); }, 120);
+      setTimeout(focusFirst, 30);
+      return;
+    }
+
+    if (!winner) {
+      G.roundAutoNext = true;
+      renderGame('All players completed their Phase! Moving to Round ' + (G.round + 1) + '...');
+      beep(820, 0.12);
+      setTimeout(function () {
+        if (!G || G.over) return;
+        G.roundAutoNext = false;
+        G.round++;
+        G.dealer = (G.dealer + 1) % G.players.length;
+        startRound();
+      }, 1100);
+      return;
+    }
+
+    $('round-title').textContent = winner.name + ' Went Out!';
+    $('round-sub').textContent = 'Round ' + G.round + ' scores tallied. Lowest total score wins!';
+    $('round-tbl').innerHTML = rows;
+    $('modal-round').classList.add('open');
+    beep(760, 0.12);
+    if (p2pRole === 'host' && p2pBroadcast) p2pBroadcast({ modal: 'round', title: $('round-title').textContent, sub: $('round-sub').textContent, rows: rows });
+    setTimeout(focusFirst, 30);
+  }
+
+  function checkAllPhasesLaidDown() {
+    if (!G || G.over || G.roundAutoNext) return false;
+    if (G.players.every(function (p) { return p.laidDown; })) {
+      finishRound(null);
+      return true;
+    }
+    return false;
+  }
+
+  function fitTableCards(tEl) {
+    if (!tEl || !G || !G.table.length) return;
+    var gCnt = G.table.length;
+    var w = gCnt <= 2 ? 106 : (gCnt <= 4 ? 88 : (gCnt <= 6 ? 72 : 58));
+    var apply = function (cw) {
+      var ch = Math.round(cw * 1.38);
+      tEl.style.setProperty('--tw', cw + 'px');
+      tEl.style.setProperty('--th', ch + 'px');
+      tEl.style.setProperty('--tval', Math.max(15, Math.round(cw * 0.37)) + 'px');
+      tEl.style.setProperty('--temo', Math.max(12, Math.round(cw * 0.30)) + 'px');
+      tEl.style.setProperty('--tsub', Math.max(7, Math.round(cw * 0.12)) + 'px');
+    };
+    apply(w);
+    if (tEl.clientHeight > 0 && tEl.clientWidth > 0) {
+      while (w > 42 && (tEl.scrollHeight > tEl.clientHeight + 2 || tEl.scrollWidth > tEl.clientWidth + 2)) {
+        w -= 4;
+        apply(w);
+      }
+    }
+  }
+
+  function renderGame(msg) {
+    if (msg) $('toast').textContent = msg;
+    var curP = G.players[G.turn];
+    var viewSeat = (p2pRole !== 'off') ? p2pSeat : G.turn;
+    var viewP = G.players[viewSeat] || curP;
+    var canAct = (p2pRole === 'off') ? (!curP.bot && !G.passPending) : (G.turn === p2pSeat && !curP.bot);
+    var curPhaseNum = G.seq[Math.min(viewP.phaseIdx, G.seq.length - 1)];
+    $('round-lbl').textContent = 'Round ' + G.round;
+    $('deck-cnt').textContent = G.deck.length + ' left';
+    $('my-phase-goal').textContent = 'Phase ' + curPhaseNum + ': ' + PHASES[curPhaseNum].name + (viewP.laidDown ? ' (Laid Down!)' : '');
+
+    // Players bar
+    $('players-bar').innerHTML = G.players.map(function (p, i) {
+      var ph = p.phaseIdx >= G.seq.length ? 'DONE' : ('Phase ' + G.seq[p.phaseIdx]);
+      var avHtml = (window.XmasProfiles && p.avatar) ? window.XmasProfiles.renderAvatarHTML(p.avatar, 22) : '';
+      var avSpan = avHtml ? '<span style="width:22px;height:22px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #ffe76b;margin-right:6px;flex-shrink:0;">' + avHtml + '</span>' : '';
+      return '<div class="p-card ' + (i === G.turn ? 'active' : '') + '">' +
+        '<div class="p-top"><span style="display:inline-flex;align-items:center;">' + avSpan + p.name + (p.skipped ? ' (SKIP)' : '') + '</span><span>' + p.score + ' pts</span></div>' +
+        '<div class="p-sub"><span class="p-phase">' + ph + (p.laidDown ? ' ✓' : '') + '</span><span>' + p.hand.length + ' cards</span></div></div>';
+    }).join('');
+
+    // Discard pile button
+    var topD = G.discard.length ? G.discard[G.discard.length - 1] : null;
+    var dBtn = $('btn-draw-disc');
+    dBtn.className = 'pile-btn f-item ' + (topD ? 'c-' + topD.c : '');
+    $('disc-top').textContent = topD ? (topD.t === 'W' ? '★' : (topD.t === 'S' ? '⊘' : topD.n)) : '-';
+    $('disc-lbl').textContent = G.step === 'DRAW' ? (topD && topD.t === 'S' ? 'NO SKIP' : 'TAKE TOP') : (G.selIdx >= 0 ? 'DISCARD' : 'DISCARD');
+
+    // Lay Down / Discard buttons
+    var sol = (canAct && G.step === 'PLAY' && !viewP.laidDown) ? findPhaseSolution(viewP.hand, curPhaseNum) : null;
+    var layBtn = $('btn-lay-phase');
+    if (sol) {
+      layBtn.style.display = '';
+      layBtn.textContent = 'Lay Down Phase ' + curPhaseNum + '!';
+    } else {
+      layBtn.style.display = 'none';
+    }
+    var hitBtn = $('btn-hit-table');
+    var firstHitGrp = (canAct && G.step === 'PLAY' && G.selIdx >= 0 && viewP.laidDown)
+      ? G.table.find(function (g) { return viewP.hand[G.selIdx] && canHitGroup(viewP.hand[G.selIdx], g); })
+      : null;
+    if (firstHitGrp) {
+      hitBtn.style.display = '';
+      var gLabel = firstHitGrp.type === 'run' ? ('RUN ' + firstHitGrp.min + '–' + firstHitGrp.max) : (firstHitGrp.type === 'set' ? ('SET ' + firstHitGrp.val) : 'COLOR');
+      hitBtn.textContent = 'Add to ' + firstHitGrp.ownerName + ' (' + gLabel + ')';
+    } else {
+      hitBtn.style.display = 'none';
+    }
+    var discBtn = $('btn-discard-sel');
+    discBtn.style.display = (canAct && G.step === 'PLAY' && G.selIdx >= 0) ? '' : 'none';
+
+    // Table laid-down phases
+    var tEl = $('table-groups');
+    tEl.innerHTML = '';
+    var emptyNote = $('table-empty-note');
+    if (emptyNote) emptyNote.style.display = G.table.length ? 'none' : '';
+    if (!G.table.length) {
+      tEl.innerHTML = '';
+    } else {
+      var selCard = (G.selIdx >= 0 && canAct && viewP.laidDown) ? viewP.hand[G.selIdx] : null;
+      G.table.forEach(function (grp, gi) {
+        var hittable = selCard && canHitGroup(selCard, grp);
+        var div = document.createElement('div');
+        div.className = 't-group' + (hittable ? ' hittable f-item' : '');
+        if (hittable) div.tabIndex = 0;
+        var gDesc = grp.type === 'run' ? ('RUN ' + grp.min + '–' + grp.max) : (grp.type === 'set' ? ('SET OF ' + grp.val) : 'COLOR');
+        div.innerHTML = '<div class="t-g-lbl">' + grp.ownerName + ' (' + gDesc + ')</div><div class="t-g-cards">' +
+          grp.cards.map(function (c) { return cardHtml(c, true); }).join('') + '</div>';
+        if (hittable) {
+          div.addEventListener('click', function () {
+            if (!canAct) return;
+            if (p2pRole === 'guest' && p2pSendAct) { p2pSendAct({ type: 'p10_act', action: 'hit', idx: G.selIdx, gi: gi }); return; }
+            var card = curP.hand.splice(G.selIdx, 1)[0];
+            applyHit(card, grp);
+            G.selIdx = -1;
+            beep(820, 0.08);
+            if (curP.hand.length === 0) { finishRound(curP); return; }
+            renderGame('Hit! Select another card to hit or discard.');
+            setTimeout(focusFirst, 25);
+          });
+        }
+        tEl.appendChild(div);
+      });
+      fitTableCards(tEl);
+    }
+
+    // Hand
+    var hEl = $('hand');
+    hEl.innerHTML = '';
+    if (p2pRole !== 'off' || (!curP.bot && !G.passPending)) {
+      viewP.hand.forEach(function (card, idx) {
+        var btn = document.createElement('button');
+        btn.className = 'p-card-ui f-item c-' + card.c + (canAct && G.selIdx === idx ? ' selected' : '');
+        var val = card.t === 'W' ? '★' : (card.t === 'S' ? '⊘' : card.n);
+        var sub = card.t === 'W' ? 'WILD' : (card.t === 'S' ? 'SKIP' : ({ R: 'RED', G: 'GREEN', B: 'BLUE', Y: 'GOLD' }[card.c]));
+        btn.innerHTML = '<div class="c-val">' + val + '</div><div class="c-emo">' + p10Emoji(card) + '</div><div class="c-sub">' + sub + '</div>';
+        btn.addEventListener('click', function () {
+          if (G.over || !canAct || G.step !== 'PLAY') return;
+          if (p2pRole === 'guest' && p2pSendAct) { p2pSendAct({ type: 'p10_act', action: 'card', idx: idx }); return; }
+          if (G.selIdx === idx) {
+            discardCardAt(idx);
+            return;
+          }
+          beep(600, 0.05);
+          G.selIdx = idx;
+          renderGame(curP.laidDown ? 'Click a glowing table group to Hit, or click card again / Discard to end turn.' : 'Click card again or Discard Selected to end your turn.');
+          setTimeout(function () {
+            var hs = document.querySelectorAll('#hand .p-card-ui');
+            if (hs[idx]) setFocus(hs[idx]);
+          }, 20);
+        });
+        hEl.appendChild(btn);
+      });
+    } else {
+      hEl.innerHTML = '<div style="color:#b8dbff;font-weight:700;font-size:18px;">' + (curP.bot ? curP.name + ' is thinking...' : 'Waiting for ' + curP.name + '...') + '</div>';
+    }
+    if (p2pRole === 'host' && p2pBroadcast) p2pBroadcast();
+  }
+
+  function discardCardAt(idx) {
+    var p = G.players[G.turn], card = p.hand.splice(idx, 1)[0];
+    beep(480, 0.08);
+    if (card.t === 'S') {
+      var targets = G.players.filter(function (o) { return o.idx !== p.idx && !o.skipped; });
+      if (!targets.length) { endTurnAfterDiscard(p, card, -1); return; }
+      if (targets.length === 1) { endTurnAfterDiscard(p, card, targets[0].idx); return; }
+      var sb = $('skip-btns'); sb.innerHTML = '';
+      targets.forEach(function (t) {
+        var b = document.createElement('button');
+        b.className = 'btn btn-gold f-item';
+        b.textContent = t.name + ' (Phase ' + G.seq[t.phaseIdx] + ')';
+        b.addEventListener('click', function () {
+          $('modal-skip').classList.remove('open');
+          endTurnAfterDiscard(p, card, t.idx);
+        });
+        sb.appendChild(b);
+      });
+      $('modal-skip').classList.add('open');
+      setTimeout(focusFirst, 25);
+      return;
+    }
+    endTurnAfterDiscard(p, card, -1);
+  }
+
+  $('btn-draw-deck').addEventListener('click', function () {
+    if (p2pRole === 'guest') { if (!G.over && G.turn === p2pSeat && G.step === 'DRAW' && p2pSendAct) p2pSendAct({ type: 'p10_act', action: 'draw_deck' }); return; }
+    if (p2pRole === 'host' && G.turn !== 0) return;
+    var p = G.players[G.turn];
+    if (G.over || p.bot || G.step !== 'DRAW') return;
+    beep(640, 0.07);
+    drawFromDeck(p);
+    G.step = 'PLAY';
+    renderGame('Drew from deck! Lay down your Phase or select a card to discard.');
+    setTimeout(focusFirst, 25);
+  });
+
+  $('btn-draw-disc').addEventListener('click', function () {
+    if (p2pRole === 'guest') { if (!G.over && G.turn === p2pSeat && p2pSendAct) p2pSendAct({ type: 'p10_act', action: 'draw_disc', idx: G.selIdx }); return; }
+    if (p2pRole === 'host' && G.turn !== 0) return;
+    var p = G.players[G.turn];
+    if (G.over || p.bot) return;
+    if (G.step === 'DRAW') {
+      var top = G.discard.length ? G.discard[G.discard.length - 1] : null;
+      if (!top || top.t === 'S') { beep(240, 0.12); $('toast').textContent = 'Cannot take a Skip card from discard!'; return; }
+      beep(680, 0.07);
+      p.hand.push(G.discard.pop());
+      sortHand(p.hand);
+      G.step = 'PLAY';
+      renderGame('Took top discard! Lay down your Phase or select a card to discard.');
+      setTimeout(focusFirst, 25);
+    } else if (G.step === 'PLAY' && G.selIdx >= 0) {
+      discardCardAt(G.selIdx);
+    }
+  });
+
+  $('btn-lay-phase').addEventListener('click', function () {
+    if (p2pRole === 'guest') { if (!G.over && G.turn === p2pSeat && G.step === 'PLAY' && p2pSendAct) p2pSendAct({ type: 'p10_act', action: 'lay_phase' }); return; }
+    if (p2pRole === 'host' && G.turn !== 0) return;
+    var p = G.players[G.turn];
+    if (G.over || p.bot || G.step !== 'PLAY' || p.laidDown) return;
+    var phNum = G.seq[p.phaseIdx], sol = findPhaseSolution(p.hand, phNum);
+    if (!sol) return;
+    var used = {};
+    sol.forEach(function (g) {
+      g.usedIds.forEach(function (id) { used[id] = true; });
+      G.table.push({ ownerName: p.name, type: g.type, val: g.val, min: g.min, max: g.max, col: g.col, cards: g.cards.slice() });
+    });
+    p.hand = p.hand.filter(function (c) { return !used[c.id]; });
+    p.laidDown = true;
+    G.selIdx = -1;
+    beep(880, 0.12);
+    if (p.hand.length === 0) { finishRound(p); return; }
+    if (checkAllPhasesLaidDown()) return;
+    renderGame('Phase ' + phNum + ' laid down! Hit cards on table or discard to end turn.');
+    setTimeout(focusFirst, 25);
+  });
+
+  $('btn-hit-table').addEventListener('click', function () {
+    if (p2pRole === 'guest') { if (!G.over && G.turn === p2pSeat && G.step === 'PLAY' && G.selIdx >= 0 && p2pSendAct) p2pSendAct({ type: 'p10_act', action: 'hit_first', idx: G.selIdx }); return; }
+    if (p2pRole === 'host' && G.turn !== 0) return;
+    var curP = G && G.players[G.turn];
+    if (!curP || G.over || curP.bot || G.step !== 'PLAY' || G.selIdx < 0 || !curP.laidDown) return;
+    var card = curP.hand[G.selIdx];
+    var grp = G.table.find(function (g) { return canHitGroup(card, g); });
+    if (!grp) return;
+    curP.hand.splice(G.selIdx, 1);
+    applyHit(card, grp);
+    G.selIdx = -1;
+    beep(820, 0.08);
+    if (curP.hand.length === 0) { finishRound(curP); return; }
+    renderGame('Added card to table! Select another card to hit or discard.');
+    setTimeout(focusFirst, 25);
+  });
+
+  $('btn-discard-sel').addEventListener('click', function () {
+    if (p2pRole === 'guest') { if (!G.over && G.turn === p2pSeat && G.step === 'PLAY' && G.selIdx >= 0 && p2pSendAct) p2pSendAct({ type: 'p10_act', action: 'discard', idx: G.selIdx }); return; }
+    if (p2pRole === 'host' && G.turn !== 0) return;
+    if (G.over || G.players[G.turn].bot || G.step !== 'PLAY' || G.selIdx < 0) return;
+    discardCardAt(G.selIdx);
+  });
+
+  function runBotTurn() {
+    if (!G || G.over) return;
+    var p = G.players[G.turn];
+    if (!p.bot) return;
+    var top = G.discard.length ? G.discard[G.discard.length - 1] : null;
+    var takeDiscard = false;
+    if (top && top.t !== 'S') {
+      if (top.t === 'W') takeDiscard = true;
+      else if (p.laidDown && G.table.some(function (g) { return canHitGroup(top, g); })) takeDiscard = true;
+      else if (!p.laidDown && findPhaseSolution(p.hand.concat([top]), G.seq[p.phaseIdx])) takeDiscard = true;
+    }
+    if (takeDiscard) { p.hand.push(G.discard.pop()); sortHand(p.hand); }
+    else drawFromDeck(p);
+
+    if (!p.laidDown) {
+      var phNum = G.seq[p.phaseIdx], sol = findPhaseSolution(p.hand, phNum);
+      if (sol) {
+        var used = {};
+        sol.forEach(function (g) {
+          g.usedIds.forEach(function (id) { used[id] = true; });
+          G.table.push({ ownerName: p.name, type: g.type, val: g.val, min: g.min, max: g.max, col: g.col, cards: g.cards.slice() });
+        });
+        p.hand = p.hand.filter(function (c) { return !used[c.id]; });
+        p.laidDown = true;
+        if (checkAllPhasesLaidDown()) return;
+      }
+    }
+    if (p.laidDown) {
+      var hitMore = true;
+      while (hitMore && p.hand.length > 1) {
+        hitMore = false;
+        for (var i = 0; i < p.hand.length; i++) {
+          var c = p.hand[i];
+          var tg = G.table.find(function (g) { return canHitGroup(c, g); });
+          if (tg) { p.hand.splice(i, 1); applyHit(c, tg); hitMore = true; break; }
+        }
+      }
+    }
+    if (p.hand.length === 0) { finishRound(p); return; }
+    // Discard highest point non-wild card (or skip)
+    var discIdx = 0, bestScore = -1;
+    p.hand.forEach(function (c, i) {
+      var sc = c.t === 'W' ? -10 : (c.t === 'S' ? 20 : cardPts(c));
+      if (sc > bestScore) { bestScore = sc; discIdx = i; }
+    });
+    var dCard = p.hand.splice(discIdx, 1)[0];
+    var skipIdx = -1;
+    if (dCard.t === 'S') {
+      var ts = G.players.filter(function (o) { return o.idx !== p.idx && !o.skipped; });
+      if (ts.length) { ts.sort(function (a, b) { return b.phaseIdx - a.phaseIdx; }); skipIdx = ts[0].idx; }
+    }
+    endTurnAfterDiscard(p, dCard, skipIdx);
+  }
+
+  $('btn-pass-ok').addEventListener('click', function () {
+    beep(660, 0.08);
+    G.passPending = false;
+    $('modal-pass').classList.remove('open');
+    renderGame(G.players[G.turn].name + "'s turn — Draw a card!");
+    setTimeout(focusFirst, 25);
+  });
+  $('btn-next-round').addEventListener('click', function () {
+    beep(660, 0.08);
+    $('modal-round').classList.remove('open');
+    G.round++;
+    G.dealer = (G.dealer + 1) % G.players.length;
+    startRound();
+  });
+  $('btn-game-menu').addEventListener('click', function () { beep(520, 0.06); $('modal-pause').classList.add('open'); setTimeout(focusFirst, 25); });
+  $('btn-resume').addEventListener('click', function () { beep(520, 0.06); closeModals(); setTimeout(focusFirst, 25); });
+  $('btn-pause-sound').addEventListener('click', function () { cfg.sound = !cfg.sound; beep(520, 0.06); saveCfg(); renderSetup(); });
+  if (window.XmasMusic) {
+    XmasMusic.bindUI({ musicBtnId: 'btn-music-tog', songBtnId: 'btn-music-next', songPrefix: 'Next Song (' });
+    $('btn-music-dn').addEventListener('click', function () { XmasMusic.changeVol(-0.2); });
+    $('btn-music-tog').addEventListener('click', function () { XmasMusic.toggle(); });
+    $('btn-music-up').addEventListener('click', function () { XmasMusic.changeVol(0.2); });
+    $('btn-music-next').addEventListener('click', function () { XmasMusic.next(true); });
+  }
+  $('btn-pause-rules').addEventListener('click', function () { beep(520, 0.06); $('modal-pause').classList.remove('open'); $('modal-rules').classList.add('open'); setTimeout(focusFirst, 25); });
+  $('btn-new-game').addEventListener('click', function () { beep(480, 0.06); closeModals(); showScreen('setup'); });
+  $('btn-exit-arcade').addEventListener('click', function () { window.location.href = 'index.html'; });
+  $('btn-win-again').addEventListener('click', function () { beep(660, 0.08); startMatch(); });
+  $('btn-win-setup').addEventListener('click', function () { beep(520, 0.06); closeModals(); showScreen('setup'); });
+  $('btn-win-arcade').addEventListener('click', function () { window.location.href = 'index.html'; });
+
+  function activateFocused() {
+    var cur = document.querySelector('.f-item.focused');
+    if (!cur || focusables().indexOf(cur) < 0) {
+      var l = focusables();
+      cur = l.length ? l[0] : null;
+      if (cur) setFocus(cur);
+    }
+    var _n = Date.now(); if (cur && cur === activateFocused._el && _n - (activateFocused._t || 0) < 250) return;   /* vc23: same-button double press guard */
+    activateFocused._el = cur; activateFocused._t = _n;
+    if (cur && cur.click) cur.click();
+  }
+  function handleBack() {
+    if ($('modal-rules').classList.contains('open')) { $('btn-rules-close').click(); return true; }
+    if ($('modal-pause').classList.contains('open')) { $('btn-resume').click(); return true; }
+    if ($('modal-win').classList.contains('open')) { $('btn-win-setup').click(); return true; }
+    if (curScreen === 'game') { $('btn-game-menu').click(); return true; }
+    if (curScreen === 'setup') { window.location.href = 'index.html'; return true; }
+    return false;
+  }
+  window.App = { activateFocused: activateFocused, onBack: handleBack };
+
+  document.addEventListener('keydown', function (e) {
+    var k = e.key, c = e.keyCode || e.which;
+    if (k === 'ArrowLeft' || c === 37 || c === 21) { e.preventDefault(); moveFocus(-1, 0); return; }
+    if (k === 'ArrowRight' || c === 39 || c === 22) { e.preventDefault(); moveFocus(1, 0); return; }
+    if (k === 'ArrowUp' || c === 38 || c === 19) { e.preventDefault(); moveFocus(0, -1); return; }
+    if (k === 'ArrowDown' || c === 40 || c === 20) { e.preventDefault(); moveFocus(0, 1); return; }
+    if (k === 'Enter' || k === ' ' || k === 'Select' || k === 'Accept' || k === 'Ok' || c === 13 || c === 32 || c === 23 || c === 66 || c === 160) {
+      e.preventDefault(); activateFocused(); return;
+    }
+    if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack' || c === 27 || c === 8 || c === 4) {
+      e.preventDefault(); handleBack();
+    }
+  }, true);
+
+  renderSetup();
+  showScreen('setup');
+
+  (function initP10P2P() {
+    var role = '', code = '', cnt = 1;
+    try {
+      role = sessionStorage.getItem('xmas_p2p_role') || '';
+      code = sessionStorage.getItem('xmas_p2p_room') || '';
+      cnt = parseInt(sessionStorage.getItem('xmas_p2p_count') || '1', 10) || 1;
+    } catch (e) {}
+    if (!/^[0-9]{4}$/.test(code) || (role !== 'host' && role !== 'guest')) return;
+
+    var STUN_CFG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun2.l.google.com:19302' }, { urls: 'stun:stun3.l.google.com:19302' }] };
+    var CDNS = ['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
+    function loadP(cb) {
+      if (window.Peer) { cb(null); return; }
+      var i = 0;
+      function next() {
+        if (i >= CDNS.length) { cb(new Error('no peerjs')); return; }
+        var sc = document.createElement('script'); sc.src = CDNS[i++]; sc.async = true;
+        sc.onload = function () { cb(null); }; sc.onerror = next; document.head.appendChild(sc);
+      }
+      next();
+    }
+
+    if (role === 'host') {
+      p2pRole = 'host'; p2pSeat = 0;
+      var guests = [], started = false, startT = null;
+      cfg.total = Math.max(2, Math.min(4, cnt));
+      cfg.humans = Math.max(1, Math.min(cfg.total, cnt));
+      saveCfg(); renderSetup();
+
+      p2pBroadcast = function (extra) {
+        if (!G || !guests.length) return;
+        guests.forEach(function (g) {
+          if (!g.conn || !g.conn.open) return;
+          var snap = {
+            round: G.round, dealer: G.dealer, seq: G.seq, turn: G.turn, step: G.step,
+            selIdx: (G.turn === g.seat ? G.selIdx : -1), over: G.over, passPending: false,
+            deck: new Array(G.deck.length), discard: G.discard.slice(-1), table: G.table,
+            players: G.players.map(function (pl, pi) {
+              return { idx: pl.idx, bot: pl.bot, name: pl.name, avatar: pl.avatar || null, phaseIdx: pl.phaseIdx, score: pl.score, laidDown: pl.laidDown, skipped: pl.skipped, hand: pi === g.seat ? pl.hand : new Array(pl.hand.length) };
+            })
+          };
+          try { g.conn.send({ type: 'p10_state', seat: g.seat, cfg: cfg, G: snap, toast: $('toast').textContent, extra: extra || null }); } catch (e) {}
+        });
+      };
+
+      function beginP10() {
+        if (started) return; started = true; clearTimeout(startT);
+        cfg.humans = Math.max(1, Math.min(4, 1 + guests.length));
+        cfg.total = Math.max(2, cfg.humans);
+        startMatch();
+        p2pBroadcast();
+      }
+
+      loadP(function (err) {
+        if (err || !window.Peer) return;
+        var hp = new window.Peer('p10-room-' + code, { config: STUN_CFG, debug: 1 });
+        hp.on('open', function () { startT = setTimeout(beginP10, 4500); });
+        hp.on('connection', function (conn) {
+          var seat = 1 + guests.length;
+          if (seat >= 4) { conn.close(); return; }
+          var entry = { seat: seat, conn: conn }; guests.push(entry);
+          conn.on('open', function () {
+            conn.send({ type: 'p10_welcome', seat: seat });
+            if (!started && 1 + guests.length >= cnt) beginP10();
+            else if (started) p2pBroadcast();
+          });
+          conn.on('data', function (msg) {
+            if (!msg || msg.type !== 'p10_act' || !G || G.over || G.turn !== seat) return;
+            var cp = G.players[seat];
+            if (msg.action === 'draw_deck' && G.step === 'DRAW') {
+              drawFromDeck(cp); G.step = 'PLAY'; renderGame(cp.name + ' drew from deck!');
+            } else if (msg.action === 'draw_disc') {
+              if (G.step === 'DRAW') {
+                var top = G.discard.length ? G.discard[G.discard.length - 1] : null;
+                if (top && top.t !== 'S') { cp.hand.push(G.discard.pop()); sortHand(cp.hand); G.step = 'PLAY'; renderGame(cp.name + ' took top discard!'); }
+              } else if (G.step === 'PLAY' && msg.idx >= 0 && cp.hand[msg.idx]) {
+                var c1 = cp.hand.splice(msg.idx, 1)[0];
+                var ts1 = c1.t === 'S' ? G.players.filter(function (o) { return o.idx !== cp.idx && !o.skipped; }) : [];
+                endTurnAfterDiscard(cp, c1, ts1.length ? ts1[0].idx : -1);
+              }
+            } else if (msg.action === 'card' && G.step === 'PLAY' && cp.hand[msg.idx]) {
+              if (G.selIdx === msg.idx) {
+                var c2 = cp.hand.splice(msg.idx, 1)[0];
+                var ts2 = c2.t === 'S' ? G.players.filter(function (o) { return o.idx !== cp.idx && !o.skipped; }) : [];
+                endTurnAfterDiscard(cp, c2, ts2.length ? ts2[0].idx : -1);
+              } else {
+                G.selIdx = msg.idx; renderGame(cp.name + ' selected a card.');
+              }
+            } else if (msg.action === 'discard' && G.step === 'PLAY' && cp.hand[msg.idx]) {
+              var c3 = cp.hand.splice(msg.idx, 1)[0];
+              var ts3 = c3.t === 'S' ? G.players.filter(function (o) { return o.idx !== cp.idx && !o.skipped; }) : [];
+              endTurnAfterDiscard(cp, c3, ts3.length ? ts3[0].idx : -1);
+            } else if (msg.action === 'lay_phase' && G.step === 'PLAY' && !cp.laidDown) {
+              var phNum = G.seq[cp.phaseIdx], sol = findPhaseSolution(cp.hand, phNum);
+              if (sol) {
+                var used = {};
+                sol.forEach(function (g) { g.usedIds.forEach(function (id) { used[id] = true; }); G.table.push({ ownerName: cp.name, type: g.type, val: g.val, min: g.min, max: g.max, col: g.col, cards: g.cards.slice() }); });
+                cp.hand = cp.hand.filter(function (c) { return !used[c.id]; }); cp.laidDown = true; G.selIdx = -1;
+                if (cp.hand.length === 0) { finishRound(cp); return; }
+                if (checkAllPhasesLaidDown()) return;
+                renderGame(cp.name + ' laid down Phase ' + phNum + '!');
+              }
+            } else if ((msg.action === 'hit' || msg.action === 'hit_first') && G.step === 'PLAY' && cp.laidDown && cp.hand[msg.idx]) {
+              var card = cp.hand[msg.idx];
+              var grp = (msg.action === 'hit' && G.table[msg.gi] && canHitGroup(card, G.table[msg.gi])) ? G.table[msg.gi] : G.table.find(function (g) { return canHitGroup(card, g); });
+              if (grp) {
+                cp.hand.splice(msg.idx, 1); applyHit(card, grp); G.selIdx = -1;
+                if (cp.hand.length === 0) { finishRound(cp); return; }
+                renderGame(cp.name + ' hit the table!');
+              }
+            }
+          });
+        });
+      });
+    } else if (role === 'guest') {
+      p2pRole = 'guest';
+      var gp = null, gConn = null, joined = false, tries = 0;
+      p2pSendAct = function (payload) { if (gConn && gConn.open) gConn.send(payload); };
+      function tryJ() {
+        if (joined) return; tries++;
+        loadP(function (err) {
+          if (err || !window.Peer) return;
+          if (gp) { try { gp.destroy(); } catch (e) {} }
+          gp = new window.Peer({ config: STUN_CFG, debug: 1 });
+          gp.on('open', function () {
+            gConn = gp.connect('p10-room-' + code, { reliable: true });
+            gConn.on('data', function (msg) {
+              if (!msg) return;
+              if (msg.type === 'p10_welcome') { joined = true; p2pSeat = msg.seat; }
+              else if (msg.type === 'p10_state' && msg.G) {
+                joined = true; p2pSeat = msg.seat; cfg = msg.cfg || cfg; G = msg.G;
+                closeModals(); showScreen('game');
+                renderGame(msg.toast || (G.turn === p2pSeat ? 'Your Turn!' : G.players[G.turn].name + "'s Turn"));
+                if (msg.extra && msg.extra.modal === 'round') {
+                  $('round-title').textContent = msg.extra.title; $('round-sub').textContent = msg.extra.sub; $('round-tbl').innerHTML = msg.extra.rows;
+                  $('modal-round').classList.add('open');
+                } else if (msg.extra && msg.extra.modal === 'win') {
+                  $('win-title').textContent = msg.extra.title; $('win-msg').textContent = msg.extra.msg; $('win-tbl').innerHTML = msg.extra.rows;
+                  $('modal-win').classList.add('open');
+                }
+              }
+            });
+          });
+          gp.on('error', function () { if (!joined && tries < 12) setTimeout(tryJ, 900); });
+        });
+      }
+      setTimeout(tryJ, 450);
+    }
+  })();
+})();
+</script>
+<script>
+(function initP10RinkPenguins() {
+  var cv = document.getElementById('p10-rink-penguins');
+  if (!cv) return;
+  var ctx = cv.getContext('2d');
+  var ti = cv.parentElement;
+  var scr = document.getElementById('scr-game');
+  var lastCardCount = 0;
+  var upsetTimer = 0;
+  var shoutMsg = 'HEY! OUR RINK!';
+  var MSGS = ['HEY! OUR RINK!', 'NO CARDS ON THE ICE!', 'WE WERE SKATING!', 'MOVE THOSE CARDS!', 'WATCH THE ICE!'];
+
+  var skaters = [
+    { cx: 0.45, cy: 0.52, rx: 0.11, ry: 0.035, spd:  0.82, ph: 0.3, sc: 0.80, hat: '#e51c24', scarf: '#22c55e' },
+    { cx: 0.60, cy: 0.53, rx: 0.11, ry: 0.035, spd: -0.78, ph: 2.2, sc: 0.80, hat: '#1e88e5', scarf: '#ffe76b' },
+    { cx: 0.47, cy: 0.63, rx: 0.12, ry: 0.045, spd:  0.70, ph: 1.4, sc: 0.86, hat: '#22c55e', scarf: '#e51c24' },
+    { cx: 0.58, cy: 0.64, rx: 0.12, ry: 0.045, spd: -0.74, ph: 4.1, sc: 0.86, hat: '#9b59b6', scarf: '#38bdf8' }
+  ];
+
+  function countTableCards() {
+    if (typeof G === 'undefined' || !G || !Array.isArray(G.table)) return 0;
+    var n = 0;
+    for (var i = 0; i < G.table.length; i++) {
+      if (G.table[i] && Array.isArray(G.table[i].cards)) n += G.table[i].cards.length;
+    }
+    return n;
+  }
+
+  function drawPeng(x, y, dir, sc, hatC, scarfC, t, ph, upset) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(dir * sc, sc);
+    if (upset) {
+      ctx.translate(0, Math.abs(Math.sin(t * 14 + ph)) * -5);
+      ctx.rotate(Math.sin(t * 18 + ph) * 0.12);
+    } else {
+      var st = Math.sin(t * 3.8 + ph);
+      ctx.translate(0, Math.abs(st) * -1.6);
+      ctx.rotate(0.12 + st * 0.05);
+    }
+    // Shadow & silver skates
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath(); ctx.ellipse(0, 14, 11, 3.5, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#e8f6ff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-7, 13); ctx.lineTo(-1, 13); ctx.moveTo(2, 13); ctx.lineTo(8, 13); ctx.stroke();
+    // Body
+    ctx.fillStyle = '#141e33'; ctx.beginPath(); ctx.ellipse(0, 1, 10.5, 13, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(2, 2.5, 7, 9.5, 0, 0, 7); ctx.fill();
+    // Flipper (waving angrily if upset, gliding if skating)
+    ctx.save(); ctx.translate(6, -1);
+    ctx.rotate(upset ? (-1.25 + Math.sin(t * 20 + ph) * 0.7) : (-0.2 + Math.sin(t * 3.8 + ph) * 0.4));
+    ctx.fillStyle = '#141e33'; ctx.beginPath(); ctx.ellipse(2, 3.5, 3, 6.8, -0.3, 0, 7); ctx.fill();
+    ctx.restore();
+    // Scarf
+    ctx.fillStyle = scarfC; ctx.fillRect(-8, -6, 16, 3.8);
+    // Eye + angry brow if upset
+    ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(4, -9.5, 1.5, 0, 7); ctx.fill();
+    if (upset) {
+      ctx.strokeStyle = '#ff3b3b'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(1.5, -13); ctx.lineTo(6.5, -11); ctx.stroke();
+    }
+    // Beak
+    ctx.fillStyle = '#ff9800'; ctx.beginPath(); ctx.moveTo(6.5, -8.5); ctx.lineTo(12, -7); ctx.lineTo(6.5, -5.5); ctx.closePath(); ctx.fill();
+    // Hat
+    ctx.fillStyle = hatC; ctx.beginPath(); ctx.moveTo(-8, -13); ctx.lineTo(0, -23); ctx.lineTo(8, -13); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(-8.5, -14.5, 17, 3.4);
+    ctx.beginPath(); ctx.arc(0, -23, 2.5, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+
+  var lastNow = performance.now();
+  function tick(now) {
+    requestAnimationFrame(tick);
+    if (!scr || !scr.classList.contains('active')) { lastNow = now; return; }
+    var dt = Math.min(0.05, (now - lastNow) / 1000);
+    lastNow = now;
+    var t = now / 1000;
+
+    var w = ti.clientWidth || 720, h = ti.clientHeight || 320;
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    ctx.clearRect(0, 0, w, h);
+
+    var tc = countTableCards();
+    if (tc > lastCardCount) {
+      upsetTimer = 4.2;
+      shoutMsg = MSGS[Math.floor(t * 1.7) % MSGS.length];
+    } else if (tc === 0) {
+      upsetTimer = 0;
+    }
+    lastCardCount = tc;
+    if (upsetTimer > 0) upsetTimer = Math.max(0, upsetTimer - dt);
+
+    var isUpset = upsetTimer > 0;
+    for (var i = 0; i < skaters.length; i++) {
+      var s = skaters[i];
+      var ang = t * s.spd + s.ph;
+      var px = (s.cx + Math.cos(ang) * s.rx) * w;
+      var py = (s.cy + Math.sin(ang) * s.ry) * h;
+      var dx = -Math.sin(ang) * s.rx * s.spd;
+      var dir = dx >= 0 ? 1 : -1;
+      // Subtle skate trail on ice
+      if (!isUpset) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(210, 240, 255, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(px - dir * 5, py + 11 * s.sc);
+        ctx.quadraticCurveTo(px - dir * 20, py + 14 * s.sc, px - dir * 34, py + 10 * s.sc);
+        ctx.stroke();
+        ctx.restore();
+      }
+      drawPeng(px, py, dir, s.sc, s.hat, s.scarf, t, s.ph, isUpset);
+      if (isUpset && i === 0) {
+        ctx.save();
+        ctx.font = '900 11px sans-serif';
+        var tw = ctx.measureText(shoutMsg).width + 14;
+        var bx = Math.max(8, Math.min(w - tw - 8, px - tw / 2));
+        var by = Math.max(4, py - 34 * s.sc - 18);
+        ctx.fillStyle = '#fff9d6';
+        ctx.strokeStyle = '#d92b2b';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(bx, by, tw, 20, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#8b0000';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(shoutMsg, bx + tw / 2, by + 10.5);
+        ctx.restore();
+      }
+    }
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+<script src="p2p-tv-host.js"></script></body>
+</html>

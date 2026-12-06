@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.mike.christmasarcade1">
+<uses-sdk android:minSdkVersion="22" android:targetSdkVersion="33"/>
+<uses-permission android:name="android.permission.RECORD_AUDIO"/>
+<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+@@NETPERMS@@
+<uses-feature android:name="android.hardware.microphone" android:required="false"/>
+<uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+<uses-feature android:name="android.software.leanback" android:required="false"/>
+<uses-feature android:name="android.hardware.screen.landscape" android:required="false"/>
+<uses-feature android:name="android.hardware.wifi" android:required="false"/>
+<queries>
+<intent><action android:name="android.media.action.IMAGE_CAPTURE"/></intent>
+<intent><action android:name="android.intent.action.GET_CONTENT"/><data android:mimeType="image/*"/></intent>
+<intent><action android:name="android.provider.action.PICK_IMAGES"/></intent>
+<intent><action android:name="android.intent.action.PICK"/><data android:mimeType="vnd.android.cursor.dir/image"/></intent>
+</queries>
+<application android:label="Christmas Party Arcade" android:icon="@mipmap/ic_launcher" android:banner="@drawable/banner"
+  android:hardwareAccelerated="true" android:allowBackup="true" android:theme="@style/AppTheme" @@CLEARTEXT@@>
+<activity android:name="com.mike.saythewordtrivia.MainActivity" android:exported="true" android:launchMode="singleTask" android:hardwareAccelerated="true"
+  android:screenOrientation="sensorLandscape" android:banner="@drawable/banner"
+  android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent-filter>
+</activity></application></manifest>
